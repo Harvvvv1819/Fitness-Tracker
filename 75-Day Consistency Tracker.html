@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0E1216" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="75-Day Tracker" />
+  <title>75-Day Consistency Tracker</title>
+
+  <!-- Inline PWA Manifest -->
+  <link rel="manifest" href="data:application/manifest+json;utf8,%7B%22name%22%3A%2275-Day%20Consistency%20Tracker%22%2C%22short_name%22%3A%2275-Day%20Fit%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230E1216%22%2C%22theme_color%22%3A%22%23C6601F%22%7D" />
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* ==================== DUAL-THEME DESIGN TOKENS ==================== */
+    :root, [data-theme="day"] {
+      --bg-canvas: #EFE4D4;
+      --bg-card: #12161B;
+      --bg-card-sub: #1C2229;
+      --bg-subtle: #E5D7C3;
+      --border-subtle: #D5C4AC;
+      --text-canvas: #12161B;
+      --text-canvas-muted: #6B6257;
+      --text-card: #F5EFE6;
+      --text-card-muted: #A39E93;
+      --accent: #C6601F;
+      --accent-soft: rgba(198, 96, 31, 0.16);
+      --teal: #2E6F73;
+      --ring-track-card: rgba(239, 228, 212, 0.15);
+      --ring-track-canvas: rgba(18, 22, 27, 0.12);
+      --ring-alt: #EFE4D4;
+      --nav-bg: #12161B;
+      --nav-icon: #A39E93;
+      --nav-icon-active: #EFE4D4;
+      --input-bg: #E5D7C3;
+      --input-text: #12161B;
+      --input-border: #D5C4AC;
+      --card-input-bg: #1C2229;
+      --card-input-text: #F5EFE6;
+      --card-input-border: rgba(239, 228, 212, 0.16);
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #0E1216;
+      --bg-card: #EFE4D4;
+      --bg-card-sub: #E3D4BE;
+      --bg-subtle: #1A2026;
+      --border-subtle: #2A323B;
+      --text-canvas: #EFE4D4;
+      --text-canvas-muted: #9A958C;
+      --text-card: #12161B;
+      --text-card-muted: #5E564C;
+      --accent: #C6601F;
+      --accent-soft: rgba(198, 96, 31, 0.16);
+      --teal: #0F3D3E;
+      --ring-track-card: rgba(18, 22, 27, 0.12);
+      --ring-track-canvas: rgba(239, 228, 212, 0.15);
+      --ring-alt: #0F3D3E;
+      --nav-bg: #EFE4D4;
+      --nav-icon: #6B6257;
+      --nav-icon-active: #12161B;
+      --input-bg: #1A2026;
+      --input-text: #EFE4D4;
+      --input-border: #2A323B;
+      --card-input-bg: #E3D4BE;
+      --card-input-text: #12161B;
+      --card-input-border: rgba(18, 22, 27, 0.15);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-canvas);
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      transition: background-color 0.28s ease, color 0.28s ease;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Surface Utility Classes */
+    .surface-card {
+      background-color: var(--bg-card);
+      color: var(--text-card);
+      border-radius: 24px;
+      transition: background-color 0.28s ease, color 0.28s ease;
+    }
+
+    .surface-card-sub {
+      background-color: var(--bg-card-sub);
+      color: var(--text-card);
+      border-radius: 16px;
+      transition: background-color 0.28s ease, color 0.28s ease;
+    }
+
+    .surface-subtle {
+      background-color: var(--bg-subtle);
+      color: var(--text-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease;
+    }
+
+    .text-canvas { color: var(--text-canvas); }
+    .text-canvas-muted { color: var(--text-canvas-muted); }
+    .text-card { color: var(--text-card); }
+    .text-card-muted { color: var(--text-card-muted); }
+    .bg-accent { background-color: var(--accent); }
+    .text-accent { color: var(--accent); }
+
+    .app-input {
+      background-color: var(--card-input-bg);
+      color: var(--card-input-text);
+      border: 1px solid var(--card-input-border);
+      border-radius: 14px;
+    }
+    .app-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .canvas-input {
+      background-color: var(--input-bg);
+      color: var(--input-text);
+      border: 1px solid var(--input-border);
+      border-radius: 14px;
+    }
+    .canvas-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Floating Bottom Nav */
+    .floating-nav {
+      background-color: var(--nav-bg);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      transition: background-color 0.28s ease;
+    }
+    .nav-item { color: var(--nav-icon); transition: color 0.2s ease, transform 0.15s ease; }
+    .nav-item.active { color: var(--nav-icon-active); }
+
+    /* Safe Spacing */
+    .safe-bottom { padding-bottom: calc(6.75rem + env(safe-area-inset-bottom)); }
+    .nav-safe { bottom: calc(0.9rem + env(safe-area-inset-bottom)); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes sheetIn {
+      from { opacity: 0; transform: translateY(28px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-sheet { animation: sheetIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="sticky top-0 z-30 backdrop-blur-md px-4 pt-3.5 pb-2.5" style="background-color: color-mix(in srgb, var(--bg-canvas) 88%, transparent);">
+    <div class="max-w-[440px] mx-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h1 id="hdr-day-title" class="text-xl font-extrabold tracking-tight text-canvas tabular leading-none">DAY 1 OF 75</h1>
+          <div class="flex items-center gap-2 mt-1.5">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-accent text-[#F5EFE6] text-[9px] font-extrabold tracking-[0.1em] uppercase">
+              Consistency Over Perfection
+            </span>
+            <span id="hdr-days-left" class="text-[11px] font-semibold text-canvas-muted tabular">74 Days Left</span>
+          </div>
+        </div>
+
+        <!-- Theme Toggle + Sync Dot -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-theme-toggle" onclick="toggleTheme()" class="w-10 h-10 rounded-full surface-subtle flex items-center justify-center active:scale-95 transition" aria-label="Toggle Day/Dark Mode" title="Switch Day / Dark Mode">
+            <span id="theme-icon" class="text-base leading-none">☀️</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Date Navigator Strip -->
+      <div class="mt-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1 surface-subtle px-1.5 py-1 rounded-full">
+          <button id="btn-prev-day" class="w-7 h-7 rounded-full flex items-center justify-center text-canvas-muted hover:text-canvas active:scale-90 transition" aria-label="Previous day">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <input id="active-date-input" type="date" class="bg-transparent text-[11px] font-bold text-canvas px-1 focus:outline-none tabular w-[108px] text-center" />
+          <button id="btn-next-day" class="w-7 h-7 rounded-full flex items-center justify-center text-canvas-muted hover:text-canvas active:scale-90 transition" aria-label="Next day">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 text-[11px]">
+          <button id="btn-jump-today" class="hidden font-bold text-accent hover:underline">Today</button>
+          <span id="sync-status" class="flex items-center gap-1.5 text-canvas-muted font-medium">
+            <span class="w-2 h-2 rounded-full bg-accent"></span>
+            <span>Ready</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="max-w-[440px] mx-auto px-4 pt-2 safe-bottom space-y-4">
+
+    <!-- Unconfirmed Starting Weight Notice -->
+    <div id="onboarding-banner" class="hidden surface-subtle p-3.5 flex items-center justify-between gap-3 animate-fade" style="border-color: var(--accent);">
+      <div class="min-w-0">
+        <p class="text-[10px] font-extrabold uppercase tracking-wider text-accent">Confirm Starting Weight</p>
+        <p class="text-[11px] text-canvas-muted mt-0.5 leading-snug">Historical ref: <strong class="text-canvas">90.0 kg (9 Dec 2026)</strong>. Confirm your actual weight &amp; start date in Setup.</p>
+      </div>
+      <button onclick="switchTab('setup')" class="shrink-0 px-3 py-1.5 rounded-full bg-accent text-[#F5EFE6] text-[11px] font-bold active:scale-95">Setup</button>
+    </div>
+
+    <!-- ==================== SCREEN 1: DASHBOARD (HOME) ==================== -->
+    <section id="tab-dashboard" class="tab-panel space-y-4 animate-fade">
+
+      <!-- Weight Loss Mission Hero Card -->
+      <div class="surface-card p-5 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-card-muted">Weight Loss Mission • -15 KG</p>
+          <div class="flex items-baseline gap-1.5 mt-1.5 tabular">
+            <span id="dash-w-start" class="text-xl font-extrabold text-card">90.0</span>
+            <span class="text-xs text-card-muted">kg →</span>
+            <span id="dash-w-current" class="text-xl font-extrabold text-card">90.0</span>
+            <span class="text-xs text-card-muted">kg</span>
+          </div>
+          <p id="dash-w-sub" class="text-[11px] text-card-muted mt-1.5 leading-relaxed tabular">
+            -0.0 kg lost • 15.0 kg remaining • Target: 75.0 kg
+          </p>
+        </div>
+        <!-- Bankme-style Weight Ring -->
+        <div id="gauge-weight-hero" class="shrink-0"></div>
+      </div>
+
+      <!-- Daily Benchmarks (2x2 Bento Grid) -->
+      <div>
+        <div class="flex items-center justify-between mb-2.5 px-0.5">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-canvas-muted">Daily Benchmarks</h2>
+          <span id="dash-overall-cons" class="text-[11px] font-bold text-canvas-muted tabular">Overall: 0%</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <!-- 1. Steps Card -->
+          <div onclick="switchTab('steps')" class="surface-card p-4 flex flex-col justify-between cursor-pointer active:scale-[0.98] transition">
+            <p class="text-xs font-bold text-card">Steps</p>
+            <div id="gauge-dash-steps" class="my-2.5 flex justify-center"></div>
+            <div class="text-center">
+              <p id="dash-steps-status" class="text-[11px] font-semibold text-card-muted tabular">10,000 left</p>
+              <p id="dash-steps-streak" class="text-[11px] font-bold text-accent mt-0.5 tabular">0-Day Streak 🔥</p>
+            </div>
+          </div>
+
+          <!-- 2. Nutrition Card -->
+          <div onclick="switchTab('nutrition')" class="surface-card p-4 flex flex-col justify-between cursor-pointer active:scale-[0.98] transition">
+            <p class="text-xs font-bold text-card">Nutrition</p>
+            <div id="gauge-dash-cal" class="my-2.5 flex justify-center"></div>
+            <div class="text-center">
+              <p id="dash-cal-target-lbl" class="text-[11px] font-semibold text-card-muted tabular">Target: 1,950 kcal</p>
+              <p id="dash-cal-deficit" class="text-[11px] font-bold text-accent mt-0.5 tabular">Deficit: 0 kcal</p>
+            </div>
+          </div>
+
+          <!-- 3. Consistency Card -->
+          <div onclick="switchTab('steps')" class="surface-card p-4 flex flex-col justify-between cursor-pointer active:scale-[0.98] transition">
+            <p class="text-xs font-bold text-card">Consistency</p>
+            <div id="gauge-dash-cons" class="my-2.5 flex justify-center"></div>
+            <div class="text-center">
+              <p id="dash-cons-pillars" class="text-[11px] font-semibold text-card-muted tabular">0/6 Pillars</p>
+              <p class="text-[10px] text-card-muted mt-0.5">Partial credit active</p>
+            </div>
+          </div>
+
+          <!-- 4. Training Card -->
+          <div onclick="switchTab('nutrition')" class="surface-card p-4 flex flex-col justify-between cursor-pointer active:scale-[0.98] transition">
+            <p class="text-xs font-bold text-card">Training</p>
+            <div class="my-3 flex flex-col items-center">
+              <div class="w-12 h-12 rounded-2xl surface-card-sub flex items-center justify-center text-card mb-2.5">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h2v11h-2zM15.5 6.5h2v11h-2zM8.5 12h7M4 9.5h2.5v5H4zM17.5 9.5H20v5h-2.5z"/></svg>
+              </div>
+              <span id="dash-gym-badge" class="px-2.5 py-1 rounded-full bg-accent text-[#F5EFE6] text-[10px] font-bold text-center leading-tight">
+                Home Workouts
+              </span>
+            </div>
+            <div class="text-center">
+              <p id="dash-wo-status" class="text-[11px] font-semibold text-card-muted truncate">Not Logged</p>
+              <p id="dash-wo-sub" class="text-[10px] text-card-muted mt-0.5">Tap to log</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 75-Day Visual Progress Timeline -->
+      <div class="surface-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-card">75-Day Timeline</h3>
+            <p class="text-[10px] text-card-muted">Tap any day to view or edit</p>
+          </div>
+          <div class="flex items-center gap-2 text-[9px] font-bold text-card-muted">
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-accent"></span>80%+</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background-color: var(--teal);"></span>50%+</span>
+          </div>
+        </div>
+        <div id="timeline-grid" class="grid grid-cols-15 gap-1" style="grid-template-columns: repeat(15, minmax(0, 1fr));"></div>
+      </div>
+
+      <!-- Milestone Celebrations Strip -->
+      <div class="surface-card p-4">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-card mb-2.5">Milestones</h3>
+        <div id="milestones-strip" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: STEPS & CONSISTENCY ==================== -->
+    <section id="tab-steps" class="tab-panel hidden space-y-4 animate-fade">
+      <!-- Top Bar + Google Fit Pill -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold tracking-tight text-canvas">STEPS &amp; CONSISTENCY</h2>
+          <button onclick="openFitModal()" class="mt-1 inline-flex items-center gap-1.5 px-3 py-1 rounded-full surface-subtle text-[11px] font-bold text-canvas active:scale-95 transition">
+            <span class="w-2 h-2 rounded-full bg-accent"></span>
+            <span id="fit-sync-label">Google Fit Sync</span>
+          </button>
+        </div>
+        <div class="flex gap-1.5">
+          <button onclick="addSteps(500)" class="px-2.5 py-1.5 rounded-full surface-subtle text-[11px] font-extrabold text-canvas active:scale-95">+500</button>
+          <button onclick="addSteps(1000)" class="px-2.5 py-1.5 rounded-full bg-accent text-[#F5EFE6] text-[11px] font-extrabold active:scale-95">+1k</button>
+        </div>
+      </div>
+
+      <!-- Hero Bankme-Style Circular Step Gauge -->
+      <div class="surface-card p-6 flex flex-col items-center">
+        <div id="gauge-hero-steps"></div>
+        <div class="grid grid-cols-3 gap-2 w-full mt-5 pt-4 border-t" style="border-color: var(--ring-track-card);">
+          <div class="text-center">
+            <p class="text-[10px] font-bold uppercase text-card-muted">7d Avg</p>
+            <p id="stat-step-7d" class="text-sm font-extrabold text-card tabular mt-0.5">0</p>
+          </div>
+          <div class="text-center">
+            <p class="text-[10px] font-bold uppercase text-card-muted">30d Avg</p>
+            <p id="stat-step-30d" class="text-sm font-extrabold text-card tabular mt-0.5">0</p>
+          </div>
+          <div class="text-center">
+            <p class="text-[10px] font-bold uppercase text-card-muted">10k Rate</p>
+            <p id="stat-step-rate" class="text-sm font-extrabold text-accent tabular mt-0.5">0%</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6-Pillar Daily Accountability Bento Grid -->
+      <div>
+        <div class="flex items-center justify-between mb-2.5 px-0.5">
+          <h3 class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-canvas-muted">Daily Accountability</h3>
+          <span id="acc-score-badge" class="text-[11px] font-extrabold text-accent tabular">0/6 • 0%</span>
+        </div>
+        <div id="accountability-grid" class="grid grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- Chunky Rounded-Pill Weekly Step Trends -->
+      <div class="surface-card p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-extrabold text-card">Weekly Step Trends</h3>
+          <span class="text-[10px] font-bold text-card-muted">10,000 Step Goal</span>
+        </div>
+        <div id="weekly-pill-chart" class="relative h-36 flex items-end justify-between gap-2 pt-4"></div>
+      </div>
+
+      <!-- Weekly Consistency Report -->
+      <div class="surface-card p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-extrabold text-card">Weekly Consistency Report</h3>
+          <span id="weekly-cons-avg" class="text-xs font-extrabold text-accent tabular">0% Avg</span>
+        </div>
+        <div id="weekly-report-bars" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: NUTRITION & TRAINING ==================== -->
+    <section id="tab-nutrition" class="tab-panel hidden space-y-4 animate-fade">
+      <div>
+        <h2 class="text-lg font-extrabold tracking-tight text-canvas">NUTRITION &amp; TRAINING</h2>
+        <p id="nut-date-sub" class="text-[11px] font-semibold text-canvas-muted">Day 1 • Fuel &amp; Strength</p>
+      </div>
+
+      <!-- Dual Calorie & Macro Rings Card -->
+      <div class="surface-card p-5 space-y-5">
+        <!-- Dual Rings: Eaten vs Burned -->
+        <div class="flex items-center justify-around gap-2">
+          <div id="gauge-cal-eaten"></div>
+          <span class="text-xs font-extrabold uppercase text-card-muted">vs</span>
+          <div id="gauge-cal-burned"></div>
+        </div>
+        <p id="nut-net-deficit" class="text-center text-xs font-bold text-card-muted tabular">Net Deficit: 0 kcal</p>
+
+        <!-- 3 Mini Macro Rings -->
+        <div class="grid grid-cols-3 gap-2 pt-3 border-t" style="border-color: var(--ring-track-card);">
+          <div class="flex items-center gap-2">
+            <div id="gauge-macro-pro" class="shrink-0"></div>
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold text-card-muted">Protein</p>
+              <p id="nut-pro-txt" class="text-[11px] font-extrabold text-card tabular truncate">0/130g</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <div id="gauge-macro-carb" class="shrink-0"></div>
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold text-card-muted">Carbs</p>
+              <p id="nut-carb-txt" class="text-[11px] font-extrabold text-card tabular truncate">0g</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <div id="gauge-macro-fat" class="shrink-0"></div>
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold text-card-muted">Fats</p>
+              <p id="nut-fat-txt" class="text-[11px] font-extrabold text-card tabular truncate">0g</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Water Tracker Bar -->
+        <div class="surface-card-sub p-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[10px] font-bold uppercase text-card-muted">Hydration</p>
+              <p class="text-sm font-extrabold text-card tabular"><span id="nut-water-val">0.00</span> L <span class="text-xs font-normal text-card-muted">/ <span id="nut-water-tgt">3.5</span> L</span></p>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="addWater(250)" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold border" style="border-color: var(--card-input-border); color: var(--text-card);">+250ml</button>
+              <button onclick="addWater(500)" class="px-3 py-1.5 rounded-full bg-accent text-[#F5EFE6] text-[11px] font-extrabold active:scale-95">+500ml</button>
+            </div>
+          </div>
+          <div class="w-full h-1.5 rounded-full mt-2.5 overflow-hidden" style="background-color: var(--ring-track-card);">
+            <div id="nut-water-bar" class="h-full rounded-full transition-all duration-300" style="width:0%; background-color: var(--teal);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Indian Home-Cooked & Non-Veg Meals -->
+      <div class="surface-card p-5 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-card">Indian Home-Cooked Meals</h3>
+            <p class="text-[10px] text-card-muted">1-tap high-protein &amp; non-veg presets</p>
+          </div>
+          <select id="preset-timing" class="app-input px-2.5 py-1.5 text-[11px] font-bold">
+            <option value="Breakfast">Breakfast</option>
+            <option value="Lunch">Lunch</option>
+            <option value="Evening Snack">Evening Snack</option>
+            <option value="Dinner">Dinner</option>
+            <option value="Post-Workout">Post-Workout</option>
+          </select>
+        </div>
+
+        <!-- Serving Multiplier -->
+        <div class="flex items-center gap-1.5 text-[11px]">
+          <span class="text-card-muted font-semibold mr-1">Serving:</span>
+          <button data-mult="0.5" class="serving-btn px-2.5 py-1 rounded-full surface-card-sub font-bold">0.5x</button>
+          <button data-mult="1" class="serving-btn px-2.5 py-1 rounded-full bg-accent text-[#F5EFE6] font-extrabold">1x</button>
+          <button data-mult="1.5" class="serving-btn px-2.5 py-1 rounded-full surface-card-sub font-bold">1.5x</button>
+          <button data-mult="2" class="serving-btn px-2.5 py-1 rounded-full surface-card-sub font-bold">2x</button>
+        </div>
+
+        <!-- Preset Grid -->
+        <div id="food-presets-grid" class="grid grid-cols-2 gap-2 max-h-52 overflow-y-auto no-scrollbar pr-0.5"></div>
+
+        <!-- Custom Meal Form -->
+        <details class="surface-card-sub p-3">
+          <summary class="text-xs font-extrabold text-card cursor-pointer">+ Log Custom Meal</summary>
+          <form id="custom-meal-form" class="mt-3 space-y-2.5">
+            <input id="meal-name" type="text" required placeholder="Meal name (e.g. Chicken Curry + 2 Roti)" class="w-full app-input px-3 py-2 text-xs" />
+            <div class="grid grid-cols-4 gap-1.5">
+              <input id="meal-cal" type="number" required min="0" placeholder="Kcal" class="w-full app-input px-2 py-1.5 text-xs" />
+              <input id="meal-pro" type="number" min="0" placeholder="Pro g" class="w-full app-input px-2 py-1.5 text-xs" />
+              <input id="meal-carb" type="number" min="0" placeholder="Carb g" class="w-full app-input px-2 py-1.5 text-xs" />
+              <input id="meal-fat" type="number" min="0" placeholder="Fat g" class="w-full app-input px-2 py-1.5 text-xs" />
+            </div>
+            <button type="submit" class="w-full py-2 rounded-full bg-accent text-[#F5EFE6] text-xs font-extrabold">Add Meal</button>
+          </form>
+        </details>
+
+        <!-- Today's Logged Meals List -->
+        <div class="pt-2 border-t" style="border-color: var(--ring-track-card);">
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-[11px] font-extrabold uppercase text-card-muted">Today's Meals</p>
+            <span id="meal-count-lbl" class="text-[11px] text-card-muted tabular">0 items</span>
+          </div>
+          <div id="meals-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Workout & Recovery Tracker -->
+      <div class="surface-card p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-card">Workout Tracker</h3>
+          <span id="wo-gym-pill" class="px-2.5 py-0.5 rounded-full bg-accent text-[#F5EFE6] text-[10px] font-bold">Home Workouts</span>
+        </div>
+
+        <!-- 2x2 Workout Summary Tiles -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="surface-card-sub p-3">
+            <p class="text-[10px] font-bold text-card-muted">Strength / Gym</p>
+            <p id="wo-sum-strength" class="text-xs font-extrabold text-card mt-1 truncate">No session</p>
+          </div>
+          <div class="surface-card-sub p-3">
+            <p class="text-[10px] font-bold text-card-muted">Walking</p>
+            <p id="wo-sum-walk" class="text-xs font-extrabold text-card mt-1 tabular">0 steps</p>
+          </div>
+          <div class="surface-card-sub p-3">
+            <p class="text-[10px] font-bold text-card-muted">Sets &amp; Volume</p>
+            <p id="wo-sum-sets" class="text-xs font-extrabold text-card mt-1 tabular">0 sets</p>
+          </div>
+          <div class="surface-card-sub p-3">
+            <p class="text-[10px] font-bold text-card-muted">Recovery</p>
+            <p id="wo-sum-rec" class="text-xs font-extrabold text-accent mt-1">Good (4/5)</p>
+          </div>
+        </div>
+
+        <!-- Workout Logger Form -->
+        <form id="workout-form" class="space-y-2.5 pt-2 border-t" style="border-color: var(--ring-track-card);">
+          <div class="grid grid-cols-2 gap-2">
+            <select id="wo-type" class="app-input px-2.5 py-2 text-xs font-semibold">
+              <option value="Walking">Walking</option>
+              <option value="Home Workout">Home Workout</option>
+              <option value="Gym Workout">Gym Workout</option>
+              <option value="Strength Training">Strength Training</option>
+            </select>
+            <input id="wo-name" type="text" required placeholder="Exercise / Split" class="app-input px-3 py-2 text-xs" />
+          </div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <input id="wo-dur" type="number" required min="1" value="35" placeholder="Mins" class="app-input px-2 py-1.5 text-xs" />
+            <input id="wo-sets" type="number" min="0" value="4" placeholder="Sets" class="app-input px-2 py-1.5 text-xs" />
+            <input id="wo-reps" type="number" min="0" value="12" placeholder="Reps" class="app-input px-2 py-1.5 text-xs" />
+            <input id="wo-weight" type="number" min="0" step="0.5" value="0" placeholder="Kg" class="app-input px-2 py-1.5 text-xs" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="wo-cal" type="number" min="0" value="220" placeholder="Est. Burn kcal" class="app-input px-3 py-2 text-xs" />
+            <select id="wo-recovery" class="app-input px-2.5 py-2 text-xs">
+              <option value="5">Recovery: 5/5 Peak</option>
+              <option value="4" selected>Recovery: 4/5 Good</option>
+              <option value="3">Recovery: 3/5 Moderate</option>
+              <option value="2">Recovery: 2/5 Sore</option>
+              <option value="1">Recovery: 1/5 Rest Needed</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-full bg-accent text-[#F5EFE6] text-xs font-extrabold active:scale-[0.99]">+ Log Workout</button>
+        </form>
+
+        <!-- Today's Workouts List -->
+        <div id="workouts-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: SETUP & PROFILE ==================== -->
+    <section id="tab-setup" class="tab-panel hidden space-y-4 animate-fade">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold tracking-tight text-canvas">PROGRESS &amp; SETUP</h2>
+          <p class="text-[11px] font-semibold text-canvas-muted">Calibration, Weight Trend &amp; Safety</p>
+        </div>
+        <button onclick="toggleTheme()" class="px-3 py-1.5 rounded-full surface-subtle text-[11px] font-bold text-canvas">
+          Switch Theme
+        </button>
+      </div>
+
+      <!-- Historical Weight Reference -->
+      <div class="surface-subtle p-3.5 text-xs">
+        <p class="font-extrabold text-canvas">Historical Record</p>
+        <p class="text-canvas-muted mt-0.5">Last recorded weight: <strong class="text-canvas">90.0 kg on 9 Dec 2026</strong> (treated as reference only until you confirm below).</p>
+      </div>
+
+      <!-- Clinical Safety Flag Banner -->
+      <div id="safety-banner" class="surface-card p-4 border-2" style="border-color: var(--accent);">
+        <p class="text-[10px] font-extrabold uppercase tracking-wider text-accent">⚠️ Medical Supervision &amp; Safety Flag</p>
+        <p id="safety-banner-text" class="text-xs text-card-muted mt-1 leading-relaxed"></p>
+      </div>
+
+      <!-- Weigh-In Logger + Trajectory Chart -->
+      <div class="surface-card p-5 space-y-3.5">
+        <h3 class="text-sm font-extrabold text-card">Weigh-In &amp; 75-Day Trajectory</h3>
+        <form id="weighin-form" class="flex gap-2">
+          <input id="weighin-date" type="date" required class="app-input px-2.5 py-2 text-xs w-32" />
+          <input id="weighin-val" type="number" step="0.1" min="35" max="250" required placeholder="Weight (kg)" class="flex-1 app-input px-3 py-2 text-xs" />
+          <button type="submit" class="px-4 py-2 rounded-full bg-accent text-[#F5EFE6] text-xs font-extrabold">Log</button>
+        </form>
+        <div class="h-44 relative"><canvas id="chart-weight"></canvas></div>
+      </div>
+
+      <!-- Challenge Profile & Dynamic Calculator -->
+      <div class="surface-card p-5">
+        <h3 class="text-sm font-extrabold text-card mb-3">Challenge Profile &amp; Dynamic Targets</h3>
+        <form id="setup-form" class="space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-card-muted mb-1">Confirmed Start Wt (kg)</label>
+              <input id="set-start-weight" type="number" step="0.1" required class="w-full app-input px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-card-muted mb-1">Target Weight (-15 kg)</label>
+              <input id="set-target-weight" type="text" readonly class="w-full app-input px-3 py-2 text-xs font-extrabold opacity-80" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-card-muted mb-1">Start Date</label>
+              <input id="set-start-date" type="date" required class="w-full app-input px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-card-muted mb-1">End Date (75 Days)</label>
+              <input id="set-end-date" type="text" readonly class="w-full app-input px-3 py-2 text-xs opacity-80" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-card-muted mb-1">Height (cm)</label>
+              <input id="set-height" type="number" value="172" class="w-full app-input px-2.5 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-card-muted mb-1">Age</label>
+              <input id="set-age" type="number" value="25" class="w-full app-input px-2.5 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-card-muted mb-1">Gender</label>
+              <select id="set-sex" class="w-full app-input px-2 py-2 text-xs">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold text-card-muted mb-1">Gym Membership &amp; Training Status</label>
+            <select id="set-training-status" class="w-full app-input px-3 py-2 text-xs">
+              <option value="not_joined_home">Not Joined Yet — Home Workouts &amp; Walking</option>
+              <option value="joining_soon">Joining Soon — Transitioning to Gym</option>
+              <option value="active_gym">Active Gym Member — Strength &amp; 10k Steps</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-card-muted mb-1">Water Target (L)</label>
+              <input id="set-water-target" type="number" step="0.25" value="3.5" class="w-full app-input px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-card-muted mb-1">Sleep Target (hrs)</label>
+              <input id="set-sleep-target" type="number" step="0.5" value="7.5" class="w-full app-input px-3 py-2 text-xs" />
+            </div>
+          </div>
+
+          <!-- Dynamic Mifflin-St Jeor Readout -->
+          <div class="surface-card-sub p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-card">Dynamic Targets</span>
+              <label class="flex items-center gap-1.5 text-[11px] text-card-muted cursor-pointer">
+                <input id="set-manual-override" type="checkbox" class="accent-[#C6601F]" /> Override
+              </label>
+            </div>
+            <p id="calc-tdee-info" class="text-[11px] text-card-muted">BMR &amp; TDEE auto-calculated.</p>
+            <div class="grid grid-cols-4 gap-1.5">
+              <div><label class="text-[9px] text-card-muted">Kcal</label><input id="set-cal-target" type="number" class="w-full app-input px-2 py-1 text-xs font-bold" /></div>
+              <div><label class="text-[9px] text-card-muted">Pro g</label><input id="set-pro-target" type="number" class="w-full app-input px-2 py-1 text-xs font-bold" /></div>
+              <div><label class="text-[9px] text-card-muted">Carb g</label><input id="set-carb-target" type="number" class="w-full app-input px-2 py-1 text-xs font-bold" /></div>
+              <div><label class="text-[9px] text-card-muted">Fat g</label><input id="set-fat-target" type="number" class="w-full app-input px-2 py-1 text-xs font-bold" /></div>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-full bg-accent text-[#F5EFE6] text-xs font-extrabold active:scale-[0.99]">
+            Save &amp; Confirm Challenge Setup
+          </button>
+        </form>
+      </div>
+
+      <!-- Data Backup & PWA Install Tip -->
+      <div class="surface-card p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="exportDataJSON()" class="flex-1 py-2 rounded-full surface-card-sub text-xs font-bold text-card">Export JSON</button>
+          <label class="flex-1 py-2 rounded-full surface-card-sub text-xs font-bold text-card text-center cursor-pointer">
+            Import JSON
+            <input id="import-json-input" type="file" accept=".json" class="hidden" />
+          </label>
+        </div>
+        <p class="text-[11px] text-card-muted leading-relaxed">
+          <strong class="text-card">📱 Install on Phone:</strong> Open your browser menu (⋮ on Android Chrome or Share on iOS Safari) and tap <strong>"Add to Home Screen"</strong> to launch this tracker like a native app.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FLOATING PILL BOTTOM NAVIGATION BAR ==================== -->
+  <div class="fixed inset-x-0 nav-safe z-40 px-4 pointer-events-none">
+    <nav class="max-w-[400px] mx-auto floating-nav rounded-full px-3 py-2 flex items-center justify-between pointer-events-auto">
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-item active flex-1 flex flex-col items-center py-1" aria-label="Dashboard">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      </button>
+      <button onclick="switchTab('steps')" data-tab="steps" class="nav-item flex-1 flex flex-col items-center py-1" aria-label="Steps and Consistency">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      </button>
+
+      <!-- Center '+' Quick-Log Circular Button -->
+      <button onclick="openQuickLog()" class="w-11 h-11 rounded-full bg-accent text-[#F5EFE6] flex items-center justify-center shadow-lg active:scale-90 transition mx-1" aria-label="Quick Log">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+      </button>
+
+      <button onclick="switchTab('nutrition')" data-tab="nutrition" class="nav-item flex-1 flex flex-col items-center py-1" aria-label="Nutrition and Training">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      </button>
+      <button onclick="switchTab('setup')" data-tab="setup" class="nav-item flex-1 flex flex-col items-center py-1" aria-label="Setup and Profile">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== QUICK-LOG SLIDE-UP SHEET ==================== -->
+  <div id="quick-log-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end justify-center p-3">
+    <div class="w-full max-w-[440px] surface-card p-5 space-y-4 animate-sheet mb-1">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-accent">Instant Entry</p>
+          <h3 class="text-base font-extrabold text-card">Quick Log</h3>
+        </div>
+        <button onclick="closeQuickLog()" class="w-8 h-8 rounded-full surface-card-sub flex items-center justify-center text-card font-bold">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="addSteps(1000); closeQuickLog(); showToast('+1,000 Steps Added!', '👟');" class="surface-card-sub p-3.5 text-left active:scale-95 transition">
+          <p class="text-xs font-extrabold text-card">👟 +1,000 Steps</p>
+          <p class="text-[10px] text-card-muted mt-0.5">Boost daily count</p>
+        </button>
+        <button onclick="addWater(500); closeQuickLog(); showToast('+500ml Water Logged!', '💧');" class="surface-card-sub p-3.5 text-left active:scale-95 transition">
+          <p class="text-xs font-extrabold text-card">💧 +500ml Water</p>
+          <p class="text-[10px] text-card-muted mt-0.5">Hydration check</p>
+        </button>
+        <button onclick="closeQuickLog(); switchTab('nutrition');" class="surface-card-sub p-3.5 text-left active:scale-95 transition">
+          <p class="text-xs font-extrabold text-card">🍛 Log Indian Meal</p>
+          <p class="text-[10px] text-card-muted mt-0.5">Presets &amp; macros</p>
+        </button>
+        <button onclick="closeQuickLog(); switchTab('nutrition');" class="surface-card-sub p-3.5 text-left active:scale-95 transition">
+          <p class="text-xs font-extrabold text-card">🏋️ Log Workout</p>
+          <p class="text-[10px] text-card-muted mt-0.5">Sets, reps &amp; burn</p>
+        </button>
+        <button onclick="closeQuickLog(); switchTab('setup');" class="surface-card-sub p-3.5 text-left active:scale-95 transition">
+          <p class="text-xs font-extrabold text-card">⚖️ Log Weight</p>
+          <p class="text-[10px] text-card-muted mt-0.5">Update trajectory</p>
+        </button>
+        <div class="surface-card-sub p-3 flex flex-col justify-center">
+          <label class="text-[10px] font-bold text-card-muted mb-1">🌙 Quick Sleep (hrs)</label>
+          <div class="flex gap-1.5">
+            <input id="ql-sleep-input" type="number" step="0.5" min="0" max="16" placeholder="7.5" class="w-full app-input px-2 py-1 text-xs font-bold" />
+            <button onclick="saveQuickSleep()" class="px-2.5 py-1 rounded-full bg-accent text-[#F5EFE6] text-[10px] font-extrabold">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GOOGLE FIT / HEALTH CONNECT MODAL ==================== -->
+  <div id="fit-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="w-full max-w-[440px] surface-card p-5 space-y-4 animate-sheet">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-card">Google Fit / Health Connect</h3>
+        <button onclick="closeFitModal()" class="w-8 h-8 rounded-full surface-card-sub text-card font-bold">✕</button>
+      </div>
+      <p class="text-xs text-card-muted leading-relaxed">
+        Web apps require a Google Cloud OAuth 2.0 Client ID for live Google Fit REST API sync (Android is migrating to Health Connect). Enter your steps below for instant 1-tap sync, or add a Client ID.
+      </p>
+      <div class="flex gap-2">
+        <input id="modal-steps-input" type="number" min="0" placeholder="Enter exact steps..." class="flex-1 app-input px-3 py-2 text-xs font-bold" />
+        <button onclick="applyModalSteps()" class="px-4 py-2 rounded-full bg-accent text-[#F5EFE6] text-xs font-extrabold">Sync</button>
+      </div>
+      <button onclick="simulateFitPull()" class="w-full py-2.5 rounded-full surface-card-sub text-xs font-extrabold text-card active:scale-95">
+        ⚡ Quick Pull (+2,500 Steps)
+      </button>
+      <div class="pt-3 border-t space-y-2" style="border-color: var(--ring-track-card);">
+        <input id="fit-client-id" type="text" placeholder="Optional: Google OAuth Client ID" class="w-full app-input px-3 py-2 text-xs" />
+        <button onclick="showToast('OAuth requires an HTTPS domain whitelisted in Google Cloud.', '🔒')" class="w-full py-2 rounded-full surface-card-sub text-[11px] font-bold text-card-muted">
+          Connect Live Google Fit API
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-accent text-[#F5EFE6] shadow-xl text-xs font-extrabold flex items-center gap-2">
+    <span id="toast-icon">🔥</span>
+    <span id="toast-msg">Saved</span>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC & FIREBASE ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== INDIAN & NON-VEG PRESETS ====================
+    const FOOD_PRESETS = [
+      { name: "Boiled Eggs (2)", cal: 155, pro: 13, carb: 1, fat: 11 },
+      { name: "Egg Bhurji (3 Eggs)", cal: 255, pro: 19, carb: 3, fat: 18 },
+      { name: "Omelette (3 Eggs)", cal: 240, pro: 19, carb: 2, fat: 17 },
+      { name: "Chicken Curry (250g)", cal: 340, pro: 36, carb: 8, fat: 18 },
+      { name: "Grilled/Tandoori Chicken (150g)", cal: 248, pro: 46, carb: 2, fat: 5 },
+      { name: "Whole Wheat Roti (1)", cal: 105, pro: 3, carb: 20, fat: 1 },
+      { name: "Dal Tadka (1 Bowl)", cal: 165, pro: 9, carb: 22, fat: 4.5 },
+      { name: "Rajma Sabzi (1 Bowl)", cal: 210, pro: 11, carb: 32, fat: 4 },
+      { name: "Low-Fat Paneer (100g)", cal: 180, pro: 20, carb: 4, fat: 9 },
+      { name: "Paneer Sandwich (HP Bread)", cal: 310, pro: 22, carb: 30, fat: 11 },
+      { name: "Steamed Rice (1 Bowl)", cal: 205, pro: 4, carb: 45, fat: 0.5 },
+      { name: "Curd / Dahi (150g)", cal: 115, pro: 9, carb: 7, fat: 5 },
+      { name: "Whey Protein (1 Scoop)", cal: 120, pro: 24, carb: 3, fat: 1.5 },
+      { name: "Toned Milk (250ml)", cal: 145, pro: 8, carb: 12, fat: 7.5 },
+      { name: "Chicken Biryani (Home Plate)", cal: 480, pro: 32, carb: 54, fat: 14 }
+    ];
+
+    const MILESTONES = [
+      { id: "d7", label: "7-Day", icon: "🔥" },
+      { id: "d15", label: "15-Day", icon: "⚡" },
+      { id: "d30", label: "30-Day", icon: "💪" },
+      { id: "d50", label: "50-Day", icon: "🎯" },
+      { id: "d75", label: "75-Day", icon: "🏅" },
+      { id: "w5", label: "-5 kg", icon: "📉" },
+      { id: "w10", label: "-10 kg", icon: "🏆" },
+      { id: "w15", label: "-15 kg", icon: "👑" }
+    ];
+
+    // ==================== DATE UTILS ====================
+    function toDateStr(d = new Date()) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function addDays(dateStr, days) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + days);
+      return toDateStr(dt);
+    }
+    function diffDays(s, e) {
+      const [y1, m1, d1] = s.split('-').map(Number);
+      const [y2, m2, d2] = e.split('-').map(Number);
+      return Math.round((new Date(y2, m2 - 1, d2) - new Date(y1, m1 - 1, d1)) / 86400000);
+    }
+
+    // ==================== APP STATE ====================
+    const TODAY = toDateStr();
+    let activeDate = TODAY;
+    let currentTab = 'dashboard';
+    let servingMultiplier = 1;
+    let weightChart = null;
+
+    let state = {
+      profile: {
+        theme: 'dark',
+        confirmed: false,
+        startWeight: 90.0,
+        startDate: TODAY,
+        heightCm: 172,
+        age: 25,
+        sex: 'male',
+        trainingStatus: 'not_joined_home',
+        waterTargetL: 3.5,
+        sleepTargetHrs: 7.5,
+        manualOverride: false,
+        calTarget: 1950,
+        proTarget: 140,
+        carbTarget: 185,
+        fatTarget: 62
+      },
+      weighIns: {},
+      days: {}
+    };
+
+    function getDayLog(dateStr) {
+      if (!state.days[dateStr]) {
+        state.days[dateStr] = { steps: 0, waterMl: 0, sleepHrs: 0, restDay: false, meals: [], workouts: [] };
+      }
+      return state.days[dateStr];
+    }
+
+    // ==================== BANKME-INSPIRED CIRCULAR SVG GAUGE ====================
+    function renderCircularGauge({ size, strokeWidth, pct, color, trackColor = 'var(--ring-track-card)', outerArc = false, knob = false, centerHtml = '' }) {
+      const clamped = Math.max(0, Math.min(100, pct));
+      const pad = outerArc ? 12 : (knob ? 7 : 2);
+      const r = (size / 2) - strokeWidth / 2 - pad;
+      const cx = size / 2;
+      const cy = size / 2;
+      const circ = 2 * Math.PI * r;
+      const offset = circ - (clamped / 100) * circ;
+
+      // Tip coordinates for indicator knob
+      const angleRad = ((-90 + (clamped / 100) * 360) * Math.PI) / 180;
+      const kx = cx + r * Math.cos(angleRad);
+      const ky = cy + r * Math.sin(angleRad);
+
+      const outerR = r + strokeWidth / 2 + 6;
+      const outerCirc = 2 * Math.PI * outerR;
+
+      return `
+        <div class="relative inline-flex items-center justify-center" style="width:${size}px;height:${size}px;">
+          <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="overflow-visible">
+            ${outerArc ? `
+              <circle cx="${cx}" cy="${cy}" r="${outerR}" fill="none" stroke="var(--teal)" stroke-width="2"
+                stroke-dasharray="${outerCirc * 0.72} ${outerCirc * 0.28}" stroke-linecap="round"
+                transform="rotate(-110 ${cx} ${cy})" opacity="0.85" />
+            ` : ''}
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${trackColor}" stroke-width="${strokeWidth}" />
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="${strokeWidth}"
+              stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"
+              transform="rotate(-90 ${cx} ${cy})" style="transition: stroke-dashoffset 0.5s ease;" />
+            ${knob ? `
+              <circle cx="${kx}" cy="${ky}" r="${strokeWidth * 0.78}" fill="var(--accent)" stroke="var(--bg-card)" stroke-width="3" />
+            ` : ''}
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+            ${centerHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== THEME ENGINE ====================
+    function applyTheme() {
+      const t = state.profile.theme || 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+      document.getElementById('theme-icon').textContent = t === 'dark' ? '☀️' : '🌙';
+      document.getElementById('meta-theme-color').setAttribute('content', t === 'dark' ? '#0E1216' : '#EFE4D4');
+    }
+
+    window.toggleTheme = () => {
+      state.profile.theme = state.profile.theme === 'dark' ? 'day' : 'dark';
+      applyTheme();
+      saveState();
+    };
+
+    // ==================== FIREBASE PERSISTENCE ====================
+    let db = null, auth = null, currentUser = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : '75-day-consistency-tracker';
+
+    async function initStorage() {
+      const statusEl = document.getElementById('sync-status');
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const app = initializeApp(JSON.parse(__firebase_config));
+          db = getFirestore(app);
+          auth = getAuth(app);
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          currentUser = auth.currentUser;
+          if (currentUser) {
+            const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'tracker', 'main');
+            onSnapshot(docRef, (snap) => {
+              if (snap.exists()) {
+                const data = snap.data();
+                if (data.profile) state.profile = { ...state.profile, ...data.profile };
+                if (data.weighIns) state.weighIns = data.weighIns;
+                if (data.days) state.days = data.days;
+                applyTheme();
+                renderAll();
+              }
+              statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-accent"></span><span>Synced</span>`;
+            }, (err) => {
+              console.error("Firestore error:", err);
+              statusEl.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:var(--teal);"></span><span>Session</span>`;
+            });
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn("Session mode:", e);
+      }
+      statusEl.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:var(--teal);"></span><span>Session</span>`;
+    }
+
+    async function saveState() {
+      renderAll();
+      if (db && currentUser) {
+        try {
+          const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'tracker', 'main');
+          await setDoc(docRef, {
+            profile: state.profile,
+            weighIns: state.weighIns,
+            days: state.days,
+            updatedAt: new Date().toISOString()
+          });
+        } catch (err) {
+          console.error("Cloud save error:", err);
+        }
+      }
+    }
+
+    // ==================== METRICS & CALCULATORS ====================
+    function getLatestWeight() {
+      const dates = Object.keys(state.weighIns).sort();
+      return dates.length ? state.weighIns[dates[dates.length - 1]] : state.profile.startWeight;
+    }
+
+    function computeDynamicTargets(p) {
+      const w = getLatestWeight() || p.startWeight || 90;
+      const bmr = (10 * w) + (6.25 * p.heightCm) - (5 * p.age) + (p.sex === 'female' ? -161 : 5);
+      const mult = p.trainingStatus === 'active_gym' ? 1.58 : (p.trainingStatus === 'joining_soon' ? 1.50 : 1.45);
+      const tdee = Math.round(bmr * mult);
+      const safeFloor = p.sex === 'female' ? 1300 : 1600;
+      const cal = Math.max(safeFloor, Math.round((tdee - 650) / 10) * 10);
+      const targetW = Math.max(45, p.startWeight - 15);
+      const pro = Math.round(targetW * 1.85);
+      const fat = Math.round((cal * 0.25) / 9);
+      const carb = Math.max(50, Math.round((cal - pro * 4 - fat * 9) / 4));
+      return { bmr: Math.round(bmr), tdee, cal, pro, carb, fat, safeFloor };
+    }
+
+    function computeDayScore(dateStr) {
+      const d = getDayLog(dateStr);
+      const p = state.profile;
+      const totalCal = d.meals.reduce((s, m) => s + Number(m.cal || 0), 0);
+      const totalPro = d.meals.reduce((s, m) => s + Number(m.pro || 0), 0);
+      const p1 = d.steps >= 10000;
+      const p2 = d.restDay || d.workouts.length > 0;
+      const p3 = totalCal > 0 && totalCal <= (p.calTarget + 100);
+      const p4 = totalPro >= (p.proTarget * 0.9);
+      const p5 = (d.waterMl / 1000) >= p.waterTargetL;
+      const p6 = Number(d.sleepHrs || 0) >= p.sleepTargetHrs;
+      const count = [p1, p2, p3, p4, p5, p6].filter(Boolean).length;
+      return { pillars: { steps: p1, workout: p2, cal: p3, pro: p4, water: p5, sleep: p6 }, count, pct: Math.round((count / 6) * 100), totalCal, totalPro };
+    }
+
+    function getStepMetrics() {
+      let streak = 0, cursor = TODAY;
+      if ((state.days[cursor]?.steps || 0) < 10000) cursor = addDays(TODAY, -1);
+      while ((state.days[cursor]?.steps || 0) >= 10000) { streak++; cursor = addDays(cursor, -1); }
+      let sum7 = 0, sum30 = 0;
+      for (let i = 0; i < 30; i++) {
+        const st = state.days[addDays(TODAY, -i)]?.steps || 0;
+        if (i < 7) sum7 += st;
+        sum30 += st;
+      }
+      const elapsed = Math.max(1, Math.min(75, diffDays(state.profile.startDate, TODAY) + 1));
+      let hit = 0;
+      for (let i = 0; i < elapsed; i++) if ((state.days[addDays(state.profile.startDate, i)]?.steps || 0) >= 10000) hit++;
+      return { streak, avg7: Math.round(sum7 / 7), avg30: Math.round(sum30 / 30), rate: Math.round((hit / elapsed) * 100) };
+    }
+
+    function getOverallConsistency() {
+      const elapsed = Math.max(1, Math.min(75, diffDays(state.profile.startDate, TODAY) + 1));
+      let sum = 0;
+      for (let i = 0; i < elapsed; i++) sum += computeDayScore(addDays(state.profile.startDate, i)).pct;
+      return Math.round(sum / elapsed);
+    }
+
+    function getGymLabel(status) {
+      if (status === 'active_gym') return 'Active Gym Member';
+      if (status === 'joining_soon') return 'Joining Gym Soon';
+      return 'Home Workouts';
+    }
+
+    // ==================== RENDERERS ====================
+    function renderHeader() {
+      const dayNum = Math.max(1, Math.min(75, diffDays(state.profile.startDate, activeDate) + 1));
+      const left = Math.max(0, 75 - dayNum);
+      document.getElementById('hdr-day-title').textContent = `DAY ${dayNum} OF 75`;
+      document.getElementById('hdr-days-left').textContent = `${left} Days Left`;
+      document.getElementById('active-date-input').value = activeDate;
+      document.getElementById('btn-jump-today').classList.toggle('hidden', activeDate === TODAY);
+      document.getElementById('onboarding-banner').classList.toggle('hidden', state.profile.confirmed);
+    }
+
+    function renderDashboard() {
+      const p = state.profile;
+      const d = getDayLog(activeDate);
+      const sc = computeDayScore(activeDate);
+      const st = getStepMetrics();
+      const dyn = computeDynamicTargets(p);
+
+      // Weight Mission Card
+      const currW = getLatestWeight();
+      const targetW = +(p.startWeight - 15).toFixed(1);
+      const lost = Math.max(0, +(p.startWeight - currW).toFixed(1));
+      const rem = Math.max(0, +(15 - lost).toFixed(1));
+      const wPct = Math.min(100, Math.round((lost / 15) * 100));
+
+      document.getElementById('dash-w-start').textContent = p.startWeight.toFixed(1);
+      document.getElementById('dash-w-current').textContent = currW.toFixed(1);
+      document.getElementById('dash-w-sub').textContent = `-${lost.toFixed(1)} kg lost • ${rem.toFixed(1)} kg remaining • Target: ${targetW} kg`;
+      document.getElementById('gauge-weight-hero').innerHTML = renderCircularGauge({
+        size: 74, strokeWidth: 7, pct: wPct, color: 'var(--accent)',
+        centerHtml: `<span class="text-sm font-extrabold text-card tabular">${wPct}%</span>`
+      });
+
+      document.getElementById('dash-overall-cons').textContent = `Overall: ${getOverallConsistency()}%`;
+
+      // 1. Steps Benchmark Ring
+      const stepPct = Math.min(100, Math.round((d.steps / 10000) * 100));
+      document.getElementById('gauge-dash-steps').innerHTML = renderCircularGauge({
+        size: 92, strokeWidth: 7, pct: stepPct, color: stepPct >= 100 ? 'var(--accent)' : 'var(--ring-alt)',
+        centerHtml: `<span class="text-base font-extrabold text-card tabular leading-none">${d.steps.toLocaleString()}</span><span class="text-[9px] text-card-muted mt-0.5">/ 10,000</span>`
+      });
+      document.getElementById('dash-steps-status').textContent = d.steps >= 10000 ? '10k Target Met ✓' : `${(10000 - d.steps).toLocaleString()} left`;
+      document.getElementById('dash-steps-streak').textContent = `${st.streak}-Day Streak 🔥`;
+
+      // 2. Nutrition Benchmark Ring
+      const calPct = Math.min(100, Math.round((sc.totalCal / p.calTarget) * 100));
+      const totalBurn = Math.round(dyn.bmr * 1.15) + Math.round(d.steps * 0.042) + d.workouts.reduce((s, w) => s + Number(w.cal || 0), 0);
+      const net = sc.totalCal - totalBurn;
+      document.getElementById('gauge-dash-cal').innerHTML = renderCircularGauge({
+        size: 92, strokeWidth: 7, pct: calPct, color: 'var(--accent)',
+        centerHtml: `<span class="text-base font-extrabold text-card tabular leading-none">${sc.totalCal}</span><span class="text-[9px] text-card-muted mt-0.5">kcal</span>`
+      });
+      document.getElementById('dash-cal-target-lbl').textContent = `Target: ${p.calTarget} kcal`;
+      document.getElementById('dash-cal-deficit').textContent = net <= 0 ? `Deficit: ${net} kcal` : `Surplus: +${net} kcal`;
+
+      // 3. Consistency Benchmark Ring
+      document.getElementById('gauge-dash-cons').innerHTML = renderCircularGauge({
+        size: 92, strokeWidth: 7, pct: sc.pct, color: 'var(--ring-alt)',
+        centerHtml: `<span class="text-base font-extrabold text-card tabular leading-none">${sc.pct}%</span><span class="text-[9px] text-card-muted mt-0.5">Score</span>`
+      });
+      document.getElementById('dash-cons-pillars').textContent = `${sc.count}/6 Pillars Completed`;
+
+      // 4. Training Card
+      document.getElementById('dash-gym-badge').textContent = getGymLabel(p.trainingStatus);
+      if (d.workouts.length > 0) {
+        document.getElementById('dash-wo-status').textContent = d.workouts[0].name;
+        document.getElementById('dash-wo-sub').textContent = `${d.workouts[0].dur}m • Completed ✓`;
+      } else if (d.restDay) {
+        document.getElementById('dash-wo-status').textContent = 'Rest Day';
+        document.getElementById('dash-wo-sub').textContent = 'Recovery counts ✓';
+      } else {
+        document.getElementById('dash-wo-status').textContent = 'Not Logged';
+        document.getElementById('dash-wo-sub').textContent = 'Tap to log';
+      }
+
+      // 75-Day Timeline Grid
+      const grid = document.getElementById('timeline-grid');
+      grid.innerHTML = '';
+      for (let i = 0; i < 75; i++) {
+        const ds = addDays(p.startDate, i);
+        const isFuture = ds > TODAY;
+        const isSel = ds === activeDate;
+        const pct = computeDayScore(ds).pct;
+        let bg = 'transparent', color = 'var(--text-card-muted)', border = '1px solid var(--ring-track-card)';
+        if (!isFuture) {
+          if (pct >= 80) { bg = 'var(--accent)'; color = '#F5EFE6'; border = 'none'; }
+          else if (pct >= 50) { bg = 'var(--teal)'; color = '#F5EFE6'; border = 'none'; }
+          else { bg = 'var(--ring-track-card)'; }
+        }
+        const btn = document.createElement('button');
+        btn.className = `aspect-square rounded-md text-[8px] font-bold flex items-center justify-center transition active:scale-90`;
+        btn.style.cssText = `background:${bg};color:${color};border:${border};${isSel ? 'outline:2px solid var(--text-card);outline-offset:1px;' : ''}`;
+        btn.textContent = i + 1;
+        btn.onclick = () => { activeDate = ds; renderAll(); showToast(`Day ${i + 1} (${ds})`, '📅'); };
+        grid.appendChild(btn);
+      }
+
+      // Milestones Strip
+      const dayNum = diffDays(p.startDate, TODAY) + 1;
+      const unlocked = {
+        d7: st.streak >= 7 || dayNum >= 7, d15: dayNum >= 15, d30: dayNum >= 30, d50: dayNum >= 50, d75: dayNum >= 75,
+        w5: lost >= 5, w10: lost >= 10, w15: lost >= 15
+      };
+      document.getElementById('milestones-strip').innerHTML = MILESTONES.map(m => `
+        <div class="shrink-0 px-3 py-2 rounded-2xl surface-card-sub flex items-center gap-1.5 ${unlocked[m.id] ? 'ring-1 ring-[#C6601F]' : 'opacity-45'}">
+          <span class="text-sm">${m.icon}</span>
+          <span class="text-[11px] font-extrabold text-card">${m.label}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderStepsScreen() {
+      const d = getDayLog(activeDate);
+      const p = state.profile;
+      const sc = computeDayScore(activeDate);
+      const st = getStepMetrics();
+      const stepPct = Math.min(100, Math.round((d.steps / 10000) * 100));
+
+      // Hero Bankme Double-Arc Gauge with Indicator Knob
+      document.getElementById('gauge-hero-steps').innerHTML = renderCircularGauge({
+        size: 215, strokeWidth: 11, pct: stepPct, color: 'var(--accent)', outerArc: true, knob: true,
+        centerHtml: `
+          <span class="text-4xl font-extrabold text-card tabular tracking-tight">${d.steps.toLocaleString()}</span>
+          <span class="text-xs font-semibold text-card-muted mt-1">Steps Today</span>
+          <span class="text-[11px] font-bold text-card-muted mt-1.5 tabular">${stepPct}% of 10,000 target</span>
+          <span class="text-[11px] font-extrabold text-accent mt-0.5 tabular">Streak: ${st.streak} Days 🔥</span>
+        `
+      });
+
+      document.getElementById('stat-step-7d').textContent = st.avg7.toLocaleString();
+      document.getElementById('stat-step-30d').textContent = st.avg30.toLocaleString();
+      document.getElementById('stat-step-rate').textContent = `${st.rate}%`;
+      document.getElementById('acc-score-badge').textContent = `${sc.count}/6 • ${sc.pct}%`;
+
+      // 6-Pillar Bento Grid
+      const pillars = [
+        { key: 'steps', icon: '👟', title: 'Steps', sub: `${d.steps.toLocaleString()} / 10,000`, done: sc.pillars.steps, action: "addSteps(1000)" },
+        { key: 'workout', icon: '🏋️', title: 'Workout', sub: d.restDay ? 'Rest Day (Active)' : (d.workouts.length ? `${d.workouts[0].dur}m Logged` : 'Tap for Rest Day'), done: sc.pillars.workout, action: "toggleRestDay()" },
+        { key: 'cal', icon: '🔥', title: 'Calories', sub: `${sc.totalCal} / ${p.calTarget} kcal`, done: sc.pillars.cal, action: "switchTab('nutrition')" },
+        { key: 'pro', icon: '🥩', title: 'Protein', sub: `${Math.round(sc.totalPro)}g / ${p.proTarget}g`, done: sc.pillars.pro, action: "switchTab('nutrition')" },
+        { key: 'water', icon: '💧', title: 'Water', sub: `${(d.waterMl/1000).toFixed(1)}L / ${p.waterTargetL}L`, done: sc.pillars.water, action: "addWater(250)" },
+        { key: 'sleep', icon: '🌙', title: 'Sleep', sub: `${d.sleepHrs || 0}h / ${p.sleepTargetHrs}h`, done: sc.pillars.sleep, action: "openQuickLog()" }
+      ];
+
+      document.getElementById('accountability-grid').innerHTML = pillars.map(pl => `
+        <button onclick="${pl.action}" class="surface-card p-3.5 text-left flex flex-col justify-between active:scale-[0.97] transition">
+          <div class="flex items-center justify-between w-full mb-2">
+            <span class="text-base">${pl.icon}</span>
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-extrabold ${pl.done ? 'bg-accent text-[#F5EFE6]' : 'surface-card-sub text-card-muted'}">
+              ${pl.done ? '✓' : '·'}
+            </span>
+          </div>
+          <p class="text-xs font-extrabold text-card">${pl.title}</p>
+          <p class="text-[10px] font-semibold text-card-muted tabular mt-0.5 truncate">${pl.sub}</p>
+        </button>
+      `).join('');
+
+      // Chunky Rounded-Pill Bar Chart (Last 7 Days)
+      const pillChart = document.getElementById('weekly-pill-chart');
+      const days7 = [];
+      let maxVal = 12000;
+      for (let i = 6; i >= 0; i--) {
+        const ds = addDays(TODAY, -i);
+        const val = state.days[ds]?.steps || 0;
+        if (val > maxVal) maxVal = val;
+        const dt = new Date(ds + 'T00:00:00');
+        days7.push({ label: dt.toLocaleDateString('en-US', { weekday: 'short' }), val });
+      }
+      const goalBottomPct = Math.min(95, Math.round((10000 / maxVal) * 100));
+
+      pillChart.innerHTML = `
+        <div class="absolute inset-x-0 border-t border-dashed pointer-events-none" style="bottom: calc(${goalBottomPct}% + 20px); border-color: var(--text-card-muted); opacity: 0.45;"></div>
+        ${days7.map((item, idx) => {
+          const hPct = Math.max(10, Math.round((item.val / maxVal) * 100));
+          const isHit = item.val >= 10000;
+          const barColor = isHit ? 'var(--accent)' : (idx % 2 === 0 ? 'var(--teal)' : 'var(--text-card)');
+          return `
+            <div class="flex-1 flex flex-col items-center h-full justify-end z-10">
+              <div class="w-6 rounded-t-full rounded-b-md transition-all duration-500" style="height:${hPct}%; background-color:${barColor}; opacity:${item.val === 0 ? 0.2 : 1};" title="${item.val} steps"></div>
+              <span class="text-[10px] font-bold text-card-muted mt-1.5">${item.label.slice(0, 3)}</span>
+            </div>
+          `;
+        }).join('')}
+      `;
+
+      // Weekly Consistency Report Bars
+      const totals = { steps: 0, workout: 0, cal: 0, pro: 0, water: 0, sleep: 0 };
+      let sumPct = 0;
+      for (let i = 0; i < 7; i++) {
+        const s = computeDayScore(addDays(TODAY, -i));
+        sumPct += s.pct;
+        Object.keys(totals).forEach(k => { if (s.pillars[k]) totals[k]++; });
+      }
+      document.getElementById('weekly-cons-avg').textContent = `${Math.round(sumPct / 7)}% Avg`;
+      const names = { steps: '10,000 Steps', workout: 'Workout / Rest', cal: 'Calorie Target', pro: 'Protein Target', water: 'Water Target', sleep: 'Sleep Target' };
+      document.getElementById('weekly-report-bars').innerHTML = Object.keys(totals).map(k => {
+        const pct = Math.round((totals[k] / 7) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="font-bold text-card">${names[k]}</span>
+              <span class="text-card-muted tabular">${totals[k]}/7 (${pct}%)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--ring-track-card);">
+              <div class="h-full rounded-full" style="width:${pct}%; background-color:${pct >= 70 ? 'var(--accent)' : 'var(--teal)'};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderNutritionScreen() {
+      const p = state.profile;
+      const d = getDayLog(activeDate);
+      const dyn = computeDynamicTargets(p);
+      const dayNum = Math.max(1, Math.min(75, diffDays(p.startDate, activeDate) + 1));
+      document.getElementById('nut-date-sub').textContent = `Day ${dayNum} • ${activeDate}`;
+
+      const tot = d.meals.reduce((a, m) => ({
+        cal: a.cal + Number(m.cal || 0), pro: a.pro + Number(m.pro || 0),
+        carb: a.carb + Number(m.carb || 0), fat: a.fat + Number(m.fat || 0)
+      }), { cal: 0, pro: 0, carb: 0, fat: 0 });
+
+      const woBurn = d.workouts.reduce((s, w) => s + Number(w.cal || 0), 0);
+      const totalBurn = Math.round(dyn.bmr * 1.15) + Math.round(d.steps * 0.042) + woBurn;
+      const net = Math.round(tot.cal) - totalBurn;
+
+      // Dual Calorie Rings
+      document.getElementById('gauge-cal-eaten').innerHTML = renderCircularGauge({
+        size: 108, strokeWidth: 8, pct: Math.min(100, (tot.cal / p.calTarget) * 100), color: 'var(--accent)',
+        centerHtml: `<span class="text-lg font-extrabold text-card tabular leading-none">${Math.round(tot.cal)}</span><span class="text-[9px] text-card-muted mt-0.5">kcal eaten</span>`
+      });
+      document.getElementById('gauge-cal-burned').innerHTML = renderCircularGauge({
+        size: 108, strokeWidth: 8, pct: Math.min(100, (totalBurn / (dyn.tdee + 400)) * 100), color: 'var(--ring-alt)',
+        centerHtml: `<span class="text-lg font-extrabold text-card tabular leading-none">${totalBurn}</span><span class="text-[9px] text-card-muted mt-0.5">kcal burned</span>`
+      });
+      document.getElementById('nut-net-deficit').textContent = net <= 0 ? `Net Deficit: ${net} kcal` : `Net Surplus: +${net} kcal`;
+
+      // 3 Mini Macro Rings
+      document.getElementById('gauge-macro-pro').innerHTML = renderCircularGauge({ size: 34, strokeWidth: 4, pct: Math.min(100, (tot.pro / p.proTarget) * 100), color: 'var(--accent)' });
+      document.getElementById('gauge-macro-carb').innerHTML = renderCircularGauge({ size: 34, strokeWidth: 4, pct: Math.min(100, (tot.carb / p.carbTarget) * 100), color: 'var(--teal)' });
+      document.getElementById('gauge-macro-fat').innerHTML = renderCircularGauge({ size: 34, strokeWidth: 4, pct: Math.min(100, (tot.fat / p.fatTarget) * 100), color: 'var(--text-card-muted)' });
+
+      document.getElementById('nut-pro-txt').textContent = `${Math.round(tot.pro)}/${p.proTarget}g`;
+      document.getElementById('nut-carb-txt').textContent = `${Math.round(tot.carb)}g`;
+      document.getElementById('nut-fat-txt').textContent = `${Math.round(tot.fat)}g`;
+
+      // Water
+      const wL = d.waterMl / 1000;
+      document.getElementById('nut-water-val').textContent = wL.toFixed(2);
+      document.getElementById('nut-water-tgt').textContent = p.waterTargetL;
+      document.getElementById('nut-water-bar').style.width = `${Math.min(100, (wL / p.waterTargetL) * 100)}%`;
+
+      // Presets Grid
+      const grid = document.getElementById('food-presets-grid');
+      grid.innerHTML = '';
+      FOOD_PRESETS.forEach(f => {
+        const btn = document.createElement('button');
+        btn.className = 'surface-card-sub p-2.5 text-left active:scale-[0.97] transition';
+        btn.innerHTML = `
+          <p class="text-[11px] font-extrabold text-card truncate">${f.name}</p>
+          <p class="text-[10px] text-card-muted tabular mt-0.5">${Math.round(f.cal * servingMultiplier)} kcal • <strong class="text-accent">${Math.round(f.pro * servingMultiplier)}g P</strong></p>
+        `;
+        btn.onclick = () => {
+          d.meals.push({
+            id: Date.now(), timing: document.getElementById('preset-timing').value,
+            name: `${servingMultiplier !== 1 ? servingMultiplier + 'x ' : ''}${f.name}`,
+            cal: Math.round(f.cal * servingMultiplier), pro: +(f.pro * servingMultiplier).toFixed(1),
+            carb: +(f.carb * servingMultiplier).toFixed(1), fat: +(f.fat * servingMultiplier).toFixed(1)
+          });
+          showToast(`Logged ${f.name}`, '🍛');
+          saveState();
+        };
+        grid.appendChild(btn);
+      });
+
+      // Logged Meals
+      document.getElementById('meal-count-lbl').textContent = `${d.meals.length} items`;
+      document.getElementById('meals-list').innerHTML = d.meals.length === 0
+        ? `<p class="text-xs text-card-muted text-center py-3">No meals logged yet.</p>`
+        : d.meals.map((m, idx) => `
+          <div class="surface-card-sub p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-[10px] font-extrabold uppercase text-accent">${m.timing}</p>
+              <p class="text-xs font-bold text-card truncate">${m.name}</p>
+              <p class="text-[10px] text-card-muted tabular">${m.cal} kcal • ${m.pro}g P • ${m.carb}g C • ${m.fat}g F</p>
+            </div>
+            <button onclick="deleteMeal(${idx})" class="p-1.5 text-card-muted hover:text-accent text-xs font-bold">✕</button>
+          </div>
+        `).join('');
+
+      // Workout Summary Tiles
+      document.getElementById('wo-gym-pill').textContent = getGymLabel(p.trainingStatus);
+      document.getElementById('wo-sum-strength').textContent = d.workouts.length ? `${d.workouts[0].name} (${d.workouts[0].dur}m)` : 'No session';
+      document.getElementById('wo-sum-walk').textContent = `${d.steps.toLocaleString()} steps`;
+      const totalSets = d.workouts.reduce((s, w) => s + Number(w.sets || 0), 0);
+      document.getElementById('wo-sum-sets').textContent = `${totalSets} sets total`;
+      const lastRec = d.workouts.length ? d.workouts[d.workouts.length - 1].recovery : 4;
+      document.getElementById('wo-sum-rec').textContent = `Score: ${lastRec}/5`;
+
+      document.getElementById('workouts-list').innerHTML = d.workouts.map((w, idx) => `
+        <div class="surface-card-sub p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-[10px] font-extrabold uppercase text-accent">${w.type}</p>
+            <p class="text-xs font-bold text-card truncate">${w.name}</p>
+            <p class="text-[10px] text-card-muted tabular">${w.dur}m • ${w.sets}x${w.reps}${w.weight > 0 ? ` @ ${w.weight}kg` : ''} • ${w.cal} kcal</p>
+          </div>
+          <button onclick="deleteWorkout(${idx})" class="p-1.5 text-card-muted hover:text-accent text-xs font-bold">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function renderSetupScreen() {
+      const p = state.profile;
+      const dyn = computeDynamicTargets(p);
+      document.getElementById('weighin-date').value = activeDate;
+      document.getElementById('set-start-weight').value = p.startWeight;
+      document.getElementById('set-target-weight').value = `${(p.startWeight - 15).toFixed(1)} kg`;
+      document.getElementById('set-start-date').value = p.startDate;
+      document.getElementById('set-end-date').value = addDays(p.startDate, 74);
+      document.getElementById('set-height').value = p.heightCm;
+      document.getElementById('set-age').value = p.age;
+      document.getElementById('set-sex').value = p.sex;
+      document.getElementById('set-training-status').value = p.trainingStatus;
+      document.getElementById('set-water-target').value = p.waterTargetL;
+      document.getElementById('set-sleep-target').value = p.sleepTargetHrs;
+      document.getElementById('set-manual-override').checked = p.manualOverride;
+
+      document.getElementById('calc-tdee-info').textContent = `BMR: ${dyn.bmr} kcal • Daily TDEE: ~${dyn.tdee} kcal`;
+      const calEl = document.getElementById('set-cal-target');
+      const proEl = document.getElementById('set-pro-target');
+      const carbEl = document.getElementById('set-carb-target');
+      const fatEl = document.getElementById('set-fat-target');
+      calEl.value = p.manualOverride ? p.calTarget : dyn.cal;
+      proEl.value = p.manualOverride ? p.proTarget : dyn.pro;
+      carbEl.value = p.manualOverride ? p.carbTarget : dyn.carb;
+      fatEl.value = p.manualOverride ? p.fatTarget : dyn.fat;
+      [calEl, proEl, carbEl, fatEl].forEach(el => el.readOnly = !p.manualOverride);
+
+      const pace = +(15 / (75 / 7)).toFixed(2);
+      document.getElementById('safety-banner-text').innerHTML = `
+        Your <strong>15 kg in 75 days</strong> target (~<strong>${pace} kg/week</strong>) exceeds standard safe weight-loss guidelines (0.5–1.0 kg/week).
+        A safe floor of <strong>${dyn.safeFloor} kcal/day</strong> and high protein are enforced to preserve muscle. Avoid crash dieting or dehydration, and consult a doctor or dietitian.
+      `;
+
+      if (currentTab === 'setup') renderWeightChart();
+    }
+
+    function renderWeightChart() {
+      const ctx = document.getElementById('chart-weight');
+      if (!ctx) return;
+      const dates = Object.keys(state.weighIns).sort();
+      const labels = dates.length ? dates : [state.profile.startDate, addDays(state.profile.startDate, 74)];
+      const actual = dates.length ? dates.map(d => state.weighIns[d]) : [state.profile.startWeight, null];
+      const ideal = labels.map(d => +(state.profile.startWeight - (15 * (Math.max(0, Math.min(74, diffDays(state.profile.startDate, d))) / 74))).toFixed(1));
+
+      const isDark = state.profile.theme === 'dark';
+      const tickColor = isDark ? '#5E564C' : '#A39E93';
+      const gridColor = isDark ? 'rgba(18,22,27,0.08)' : 'rgba(239,228,212,0.1)';
+
+      if (weightChart) weightChart.destroy();
+      weightChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels.map(d => d.slice(5)),
+          datasets: [
+            { label: 'Actual (kg)', data: actual, borderColor: '#C6601F', backgroundColor: 'rgba(198,96,31,0.18)', fill: true, tension: 0.3 },
+            { label: 'Target Path', data: ideal, borderColor: '#2E6F73', borderDash: [5, 5], pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: tickColor, font: { size: 10 } } } },
+          scales: {
+            x: { ticks: { color: tickColor, font: { size: 10 } }, grid: { color: gridColor } },
+            y: { ticks: { color: tickColor, font: { size: 10 } }, grid: { color: gridColor } }
+          }
+        }
+      });
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderDashboard();
+      renderStepsScreen();
+      renderNutritionScreen();
+      renderSetupScreen();
+    }
+
+    // ==================== ACTIONS & EVENTS ====================
+    let toastTimer = null;
+    window.showToast = (msg, icon = '🔥') => {
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast').classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => document.getElementById('toast').classList.add('hidden'), 2800);
+    };
+
+    window.switchTab = (tab) => {
+      currentTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+      if (tab === 'setup') setTimeout(renderWeightChart, 50);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.openQuickLog = () => {
+      document.getElementById('ql-sleep-input').value = getDayLog(activeDate).sleepHrs || '';
+      document.getElementById('quick-log-modal').classList.remove('hidden');
+    };
+    window.closeQuickLog = () => document.getElementById('quick-log-modal').classList.add('hidden');
+    window.saveQuickSleep = () => {
+      const v = parseFloat(document.getElementById('ql-sleep-input').value);
+      if (!isNaN(v)) { getDayLog(activeDate).sleepHrs = v; closeQuickLog(); showToast(`Sleep logged: ${v}h`, '🌙'); saveState(); }
+    };
+
+    window.openFitModal = () => {
+      document.getElementById('modal-steps-input').value = getDayLog(activeDate).steps || '';
+      document.getElementById('fit-modal').classList.remove('hidden');
+    };
+    window.closeFitModal = () => document.getElementById('fit-modal').classList.add('hidden');
+    window.applyModalSteps = () => {
+      const val = parseInt(document.getElementById('modal-steps-input').value, 10);
+      if (!isNaN(val) && val >= 0) {
+        getDayLog(activeDate).steps = val;
+        document.getElementById('fit-sync-label').textContent = 'Google Fit Synced ✓';
+        closeFitModal();
+        showToast(`Synced ${val.toLocaleString()} steps!`, '👟');
+        saveState();
+      }
+    };
+    window.simulateFitPull = () => {
+      addSteps(2500);
+      document.getElementById('fit-sync-label').textContent = 'Google Fit Synced ✓';
+      closeFitModal();
+      showToast('+2,500 Steps Pulled!', '⚡');
+    };
+
+    window.addSteps = (n) => {
+      const d = getDayLog(activeDate);
+      d.steps = Math.max(0, d.steps + n);
+      saveState();
+    };
+    window.addWater = (ml) => {
+      const d = getDayLog(activeDate);
+      d.waterMl = Math.max(0, d.waterMl + ml);
+      saveState();
+    };
+    window.toggleRestDay = () => {
+      const d = getDayLog(activeDate);
+      d.restDay = !d.restDay;
+      showToast(d.restDay ? 'Rest Day Active (Excused)' : 'Rest Day Removed', '🧘');
+      saveState();
+    };
+    window.deleteMeal = (idx) => { getDayLog(activeDate).meals.splice(idx, 1); saveState(); };
+    window.deleteWorkout = (idx) => { getDayLog(activeDate).workouts.splice(idx, 1); saveState(); };
+
+    window.exportDataJSON = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `75-day-tracker-${TODAY}.json`; a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported!', '💾');
+    };
+
+    document.getElementById('import-json-input').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed.profile) state = parsed;
+          applyTheme(); saveState(); showToast('Backup imported!', '✅');
+        } catch { showToast('Invalid JSON file', '⚠️'); }
+      };
+      reader.readAsText(file);
+    };
+
+    document.getElementById('btn-prev-day').onclick = () => { activeDate = addDays(activeDate, -1); renderAll(); };
+    document.getElementById('btn-next-day').onclick = () => { activeDate = addDays(activeDate, 1); renderAll(); };
+    document.getElementById('btn-jump-today').onclick = () => { activeDate = TODAY; renderAll(); };
+    document.getElementById('active-date-input').onchange = (e) => { if (e.target.value) { activeDate = e.target.value; renderAll(); } };
+
+    document.querySelectorAll('.serving-btn').forEach(btn => {
+      btn.onclick = () => {
+        servingMultiplier = parseFloat(btn.dataset.mult);
+        document.querySelectorAll('.serving-btn').forEach(b => {
+          const active = b === btn;
+          b.className = `serving-btn px-2.5 py-1 rounded-full text-[11px] ${active ? 'bg-accent text-[#F5EFE6] font-extrabold' : 'surface-card-sub font-bold'}`;
+        });
+        renderNutritionScreen();
+      };
+    });
+
+    document.getElementById('custom-meal-form').onsubmit = (e) => {
+      e.preventDefault();
+      getDayLog(activeDate).meals.push({
+        id: Date.now(), timing: document.getElementById('preset-timing').value,
+        name: document.getElementById('meal-name').value.trim(),
+        cal: Number(document.getElementById('meal-cal').value || 0), pro: Number(document.getElementById('meal-pro').value || 0),
+        carb: Number(document.getElementById('meal-carb').value || 0), fat: Number(document.getElementById('meal-fat').value || 0)
+      });
+      e.target.reset();
+      showToast('Meal logged!', '🍛');
+      saveState();
+    };
+
+    document.getElementById('workout-form').onsubmit = (e) => {
+      e.preventDefault();
+      getDayLog(activeDate).workouts.push({
+        id: Date.now(), type: document.getElementById('wo-type').value, name: document.getElementById('wo-name').value.trim(),
+        dur: Number(document.getElementById('wo-dur').value || 0), sets: Number(document.getElementById('wo-sets').value || 0),
+        reps: Number(document.getElementById('wo-reps').value || 0), weight: Number(document.getElementById('wo-weight').value || 0),
+        cal: Number(document.getElementById('wo-cal').value || 0), recovery: Number(document.getElementById('wo-recovery').value || 4)
+      });
+      document.getElementById('wo-name').value = '';
+      showToast('Workout logged!', '🏋️');
+      saveState();
+    };
+
+    document.getElementById('weighin-form').onsubmit = (e) => {
+      e.preventDefault();
+      const dt = document.getElementById('weighin-date').value;
+      const w = parseFloat(document.getElementById('weighin-val').value);
+      if (dt && !isNaN(w)) {
+        state.weighIns[dt] = w;
+        document.getElementById('weighin-val').value = '';
+        showToast(`Weigh-in logged: ${w} kg`, '⚖️');
+        saveState();
+      }
+    };
+
+    document.getElementById('set-manual-override').onchange = (e) => { state.profile.manualOverride = e.target.checked; renderSetupScreen(); };
+
+    document.getElementById('setup-form').onsubmit = (e) => {
+      e.preventDefault();
+      const p = state.profile;
+      p.confirmed = true;
+      p.startWeight = parseFloat(document.getElementById('set-start-weight').value);
+      p.startDate = document.getElementById('set-start-date').value;
+      p.heightCm = parseFloat(document.getElementById('set-height').value);
+      p.age = parseInt(document.getElementById('set-age').value, 10);
+      p.sex = document.getElementById('set-sex').value;
+      p.trainingStatus = document.getElementById('set-training-status').value;
+      p.waterTargetL = parseFloat(document.getElementById('set-water-target').value);
+      p.sleepTargetHrs = parseFloat(document.getElementById('set-sleep-target').value);
+      p.manualOverride = document.getElementById('set-manual-override').checked;
+
+      const dyn = computeDynamicTargets(p);
+      if (p.manualOverride) {
+        p.calTarget = Number(document.getElementById('set-cal-target').value) || dyn.cal;
+        p.proTarget = Number(document.getElementById('set-pro-target').value) || dyn.pro;
+        p.carbTarget = Number(document.getElementById('set-carb-target').value) || dyn.carb;
+        p.fatTarget = Number(document.getElementById('set-fat-target').value) || dyn.fat;
+      } else {
+        p.calTarget = dyn.cal; p.proTarget = dyn.pro; p.carbTarget = dyn.carb; p.fatTarget = dyn.fat;
+      }
+      if (!state.weighIns[p.startDate]) state.weighIns[p.startDate] = p.startWeight;
+      showToast('75-Day Challenge Confirmed!', '🚀');
+      saveState();
+    };
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      renderAll();
+      initStorage();
+    });
+  </script>
+</body>
+</html>
