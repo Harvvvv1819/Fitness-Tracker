@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
@@ -37,10 +38,10 @@
       --text-card-muted: #A39E93;
       --accent: #C6601F;
       --accent-soft: rgba(198, 96, 31, 0.16);
-      --teal: #2E6F73;
+      --teal: #7FB3B8;
       --ring-track-card: rgba(239, 228, 212, 0.15);
       --ring-track-canvas: rgba(18, 22, 27, 0.12);
-      --ring-alt: #EFE4D4;
+      --ring-alt: #7FB3B8;
       --nav-bg: #12161B;
       --nav-icon: #A39E93;
       --nav-icon-active: #EFE4D4;
@@ -64,10 +65,10 @@
       --text-card-muted: #5E564C;
       --accent: #C6601F;
       --accent-soft: rgba(198, 96, 31, 0.16);
-      --teal: #0F3D3E;
+      --teal: #1E4E52;
       --ring-track-card: rgba(18, 22, 27, 0.12);
       --ring-track-canvas: rgba(239, 228, 212, 0.15);
-      --ring-alt: #0F3D3E;
+      --ring-alt: #1E4E52;
       --nav-bg: #EFE4D4;
       --nav-icon: #6B6257;
       --nav-icon-active: #12161B;
@@ -133,15 +134,24 @@
       border-color: var(--accent);
     }
 
-    .canvas-input {
-      background-color: var(--input-bg);
-      color: var(--input-text);
-      border: 1px solid var(--input-border);
-      border-radius: 14px;
-    }
-    .canvas-input:focus {
+    /* Range Slider Styling */
+    input[type="range"].incline-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--ring-track-card);
       outline: none;
-      border-color: var(--accent);
+    }
+    input[type="range"].incline-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: 2px solid var(--bg-card);
     }
 
     /* Floating Bottom Nav */
@@ -175,6 +185,45 @@
 </head>
 <body class="min-h-screen antialiased">
 
+  <!-- ==================== INITIAL PROFILE SETUP POPUP (ONLY IF NOT COMPLETED) ==================== -->
+  <div id="initial-setup-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-[420px] surface-card p-6 space-y-4 animate-sheet shadow-2xl">
+      <div>
+        <span class="inline-block px-2.5 py-0.5 rounded-full bg-accent text-[#F5EFE6] text-[9px] font-extrabold uppercase tracking-widest">
+          75-Day Consistency Mission
+        </span>
+        <h2 class="text-xl font-extrabold text-card mt-2">Confirm Your Day 1 Setup</h2>
+        <p class="text-xs text-card-muted mt-1 leading-relaxed">
+          Historical reference: <strong class="text-card">90.0 kg (9 Dec 2026)</strong>. Confirm your actual starting weight and start date below. Saved permanently on this device.
+        </p>
+      </div>
+
+      <form id="initial-setup-form" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-bold text-card-muted mb-1">Starting Weight (kg)</label>
+            <input id="init-weight" type="number" step="0.1" min="40" max="250" value="90.0" required class="w-full app-input px-3 py-2.5 text-sm font-extrabold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-card-muted mb-1">Challenge Start Date</label>
+            <input id="init-date" type="date" required class="w-full app-input px-3 py-2.5 text-xs font-bold" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-card-muted mb-1">Current Training Status</label>
+          <select id="init-training" class="w-full app-input px-3 py-2.5 text-xs font-semibold">
+            <option value="not_joined_home">Not Joined Yet — Home / Treadmill &amp; Walking</option>
+            <option value="joining_soon">Joining Soon — Transitioning to Gym</option>
+            <option value="active_gym">Active Gym Member — Strength &amp; 10k Steps</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-full bg-accent text-[#F5EFE6] text-xs font-extrabold uppercase tracking-wider active:scale-[0.98] transition">
+          Lock In Day 1 &amp; Start
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== TOP HEADER ==================== -->
   <header class="sticky top-0 z-30 backdrop-blur-md px-4 pt-3.5 pb-2.5" style="background-color: color-mix(in srgb, var(--bg-canvas) 88%, transparent);">
     <div class="max-w-[440px] mx-auto">
@@ -189,7 +238,7 @@
           </div>
         </div>
 
-        <!-- Theme Toggle + Sync Dot -->
+        <!-- Theme Toggle -->
         <div class="flex items-center gap-2 shrink-0">
           <button id="btn-theme-toggle" onclick="toggleTheme()" class="w-10 h-10 rounded-full surface-subtle flex items-center justify-center active:scale-95 transition" aria-label="Toggle Day/Dark Mode" title="Switch Day / Dark Mode">
             <span id="theme-icon" class="text-base leading-none">☀️</span>
@@ -213,7 +262,7 @@
           <button id="btn-jump-today" class="hidden font-bold text-accent hover:underline">Today</button>
           <span id="sync-status" class="flex items-center gap-1.5 text-canvas-muted font-medium">
             <span class="w-2 h-2 rounded-full bg-accent"></span>
-            <span>Ready</span>
+            <span>Saved Locally</span>
           </span>
         </div>
       </div>
@@ -222,15 +271,6 @@
 
   <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
   <main class="max-w-[440px] mx-auto px-4 pt-2 safe-bottom space-y-4">
-
-    <!-- Unconfirmed Starting Weight Notice -->
-    <div id="onboarding-banner" class="hidden surface-subtle p-3.5 flex items-center justify-between gap-3 animate-fade" style="border-color: var(--accent);">
-      <div class="min-w-0">
-        <p class="text-[10px] font-extrabold uppercase tracking-wider text-accent">Confirm Starting Weight</p>
-        <p class="text-[11px] text-canvas-muted mt-0.5 leading-snug">Historical ref: <strong class="text-canvas">90.0 kg (9 Dec 2026)</strong>. Confirm your actual weight &amp; start date in Setup.</p>
-      </div>
-      <button onclick="switchTab('setup')" class="shrink-0 px-3 py-1.5 rounded-full bg-accent text-[#F5EFE6] text-[11px] font-bold active:scale-95">Setup</button>
-    </div>
 
     <!-- ==================== SCREEN 1: DASHBOARD (HOME) ==================== -->
     <section id="tab-dashboard" class="tab-panel space-y-4 animate-fade">
@@ -322,7 +362,7 @@
             <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background-color: var(--teal);"></span>50%+</span>
           </div>
         </div>
-        <div id="timeline-grid" class="grid grid-cols-15 gap-1" style="grid-template-columns: repeat(15, minmax(0, 1fr));"></div>
+        <div id="timeline-grid" class="grid gap-1" style="grid-template-columns: repeat(15, minmax(0, 1fr));"></div>
       </div>
 
       <!-- Milestone Celebrations Strip -->
@@ -332,12 +372,12 @@
       </div>
     </section>
 
-    <!-- ==================== SCREEN 2: STEPS & CONSISTENCY ==================== -->
+    <!-- ==================== SCREEN 2: STEPS, TREADMILL & CONSISTENCY ==================== -->
     <section id="tab-steps" class="tab-panel hidden space-y-4 animate-fade">
       <!-- Top Bar + Google Fit Pill -->
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-lg font-extrabold tracking-tight text-canvas">STEPS &amp; CONSISTENCY</h2>
+          <h2 class="text-lg font-extrabold tracking-tight text-canvas">STEPS &amp; TREADMILL</h2>
           <button onclick="openFitModal()" class="mt-1 inline-flex items-center gap-1.5 px-3 py-1 rounded-full surface-subtle text-[11px] font-bold text-canvas active:scale-95 transition">
             <span class="w-2 h-2 rounded-full bg-accent"></span>
             <span id="fit-sync-label">Google Fit Sync</span>
@@ -365,6 +405,102 @@
             <p class="text-[10px] font-bold uppercase text-card-muted">10k Rate</p>
             <p id="stat-step-rate" class="text-sm font-extrabold text-accent tabular mt-0.5">0%</p>
           </div>
+        </div>
+      </div>
+
+      <!-- ==================== NEW: TREADMILL PERFORMANCE LOGGER & ACSM CALCULATOR ==================== -->
+      <div class="surface-card p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-accent">ACSM Metabolic Engine</p>
+            <h3 class="text-base font-extrabold text-card">Treadmill Session Logger</h3>
+          </div>
+          <span class="text-lg">🏃‍♂️</span>
+        </div>
+
+        <form id="treadmill-form" class="space-y-3.5">
+          <!-- Duration, Distance, Speed -->
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-card-muted mb-1">Duration (min)</label>
+              <input id="tm-dur" type="number" step="1" min="1" value="30" required class="w-full app-input px-2.5 py-2 text-xs font-extrabold tabular" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-card-muted mb-1">Distance (km)</label>
+              <input id="tm-dist" type="number" step="0.1" min="0.1" value="2.5" required class="w-full app-input px-2.5 py-2 text-xs font-extrabold tabular" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-card-muted mb-1">Speed (km/h)</label>
+              <input id="tm-speed" type="number" step="0.1" min="1" max="25" value="5.0" required class="w-full app-input px-2.5 py-2 text-xs font-extrabold tabular" />
+            </div>
+          </div>
+
+          <!-- Incline Grade Slider -->
+          <div class="surface-card-sub p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-[11px] font-bold text-card">Incline Grade</label>
+              <span id="tm-incline-val" class="text-xs font-extrabold text-accent tabular">5.0%</span>
+            </div>
+            <input id="tm-incline" type="range" min="0" max="15" step="0.5" value="5.0" class="w-full incline-slider" />
+            <div class="flex justify-between text-[9px] font-bold text-card-muted">
+              <span>0% Flat</span><span>5%</span><span>10%</span><span>15% Steep</span>
+            </div>
+          </div>
+
+          <!-- Session Pace Type Pill Selector -->
+          <div>
+            <label class="block text-[10px] font-bold text-card-muted mb-1.5">Session Pace Type</label>
+            <div id="tm-pace-pills" class="flex flex-wrap gap-1.5">
+              <button type="button" data-pace="Steady State" class="tm-pace-btn px-2.5 py-1.5 rounded-full text-[10px] font-bold surface-card-sub">Steady State</button>
+              <button type="button" data-pace="Incline Walk" class="tm-pace-btn px-2.5 py-1.5 rounded-full text-[10px] font-extrabold bg-accent text-[#F5EFE6]">Incline Walk</button>
+              <button type="button" data-pace="Intervals / HIIT" class="tm-pace-btn px-2.5 py-1.5 rounded-full text-[10px] font-bold surface-card-sub">Intervals / HIIT</button>
+              <button type="button" data-pace="Progressive" class="tm-pace-btn px-2.5 py-1.5 rounded-full text-[10px] font-bold surface-card-sub">Progressive</button>
+            </div>
+          </div>
+
+          <!-- Editable Auto-Estimated Steps -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[10px] font-bold text-card-muted">Steps (auto-estimated, editable)</label>
+              <span class="text-[9px] font-bold text-card-muted">Added to 10k goal</span>
+            </div>
+            <input id="tm-steps" type="number" min="0" value="3288" required class="w-full app-input px-3 py-2 text-xs font-extrabold tabular" />
+          </div>
+
+          <!-- Live ACSM Preview Badge -->
+          <div class="surface-card-sub p-3.5 border" style="border-color: var(--accent);">
+            <div class="grid grid-cols-4 gap-1 text-center tabular">
+              <div>
+                <p class="text-[9px] font-bold uppercase text-card-muted">Est. Burn</p>
+                <p id="tm-prev-kcal" class="text-sm font-extrabold text-accent mt-0.5">261 kcal</p>
+              </div>
+              <div>
+                <p class="text-[9px] font-bold uppercase text-card-muted">Burn Rate</p>
+                <p id="tm-prev-rate" class="text-xs font-extrabold text-card mt-1">8.7/m</p>
+              </div>
+              <div>
+                <p class="text-[9px] font-bold uppercase text-card-muted">Pace</p>
+                <p id="tm-prev-pace" class="text-xs font-extrabold text-card mt-1">12:00/km</p>
+              </div>
+              <div>
+                <p class="text-[9px] font-bold uppercase text-card-muted">Steps</p>
+                <p id="tm-prev-steps" class="text-xs font-extrabold text-card mt-1">3,288</p>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-full bg-accent text-[#F5EFE6] text-xs font-extrabold uppercase tracking-wider active:scale-[0.98] transition">
+            + Log Treadmill Session
+          </button>
+        </form>
+
+        <!-- Today's Treadmill Sessions List -->
+        <div class="pt-3 border-t" style="border-color: var(--ring-track-card);">
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-[11px] font-extrabold uppercase text-card-muted">Today's Treadmill Sessions</p>
+            <span id="tm-count-lbl" class="text-[11px] text-card-muted tabular">0 sessions</span>
+          </div>
+          <div id="treadmill-sessions-list" class="space-y-2"></div>
         </div>
       </div>
 
@@ -523,7 +659,7 @@
             <p id="wo-sum-strength" class="text-xs font-extrabold text-card mt-1 truncate">No session</p>
           </div>
           <div class="surface-card-sub p-3">
-            <p class="text-[10px] font-bold text-card-muted">Walking</p>
+            <p class="text-[10px] font-bold text-card-muted">Walking / Treadmill</p>
             <p id="wo-sum-walk" class="text-xs font-extrabold text-card mt-1 tabular">0 steps</p>
           </div>
           <div class="surface-card-sub p-3">
@@ -576,7 +712,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-lg font-extrabold tracking-tight text-canvas">PROGRESS &amp; SETUP</h2>
-          <p class="text-[11px] font-semibold text-canvas-muted">Calibration, Weight Trend &amp; Safety</p>
+          <p class="text-[11px] font-semibold text-canvas-muted">Calibration, Weight Trend &amp; Sync</p>
         </div>
         <button onclick="toggleTheme()" class="px-3 py-1.5 rounded-full surface-subtle text-[11px] font-bold text-canvas">
           Switch Theme
@@ -586,7 +722,7 @@
       <!-- Historical Weight Reference -->
       <div class="surface-subtle p-3.5 text-xs">
         <p class="font-extrabold text-canvas">Historical Record</p>
-        <p class="text-canvas-muted mt-0.5">Last recorded weight: <strong class="text-canvas">90.0 kg on 9 Dec 2026</strong> (treated as reference only until you confirm below).</p>
+        <p class="text-canvas-muted mt-0.5">Last recorded weight: <strong class="text-canvas">90.0 kg on 9 Dec 2026</strong> (historical reference).</p>
       </div>
 
       <!-- Clinical Safety Flag Banner -->
@@ -653,7 +789,7 @@
           <div>
             <label class="block text-[10px] font-bold text-card-muted mb-1">Gym Membership &amp; Training Status</label>
             <select id="set-training-status" class="w-full app-input px-3 py-2 text-xs">
-              <option value="not_joined_home">Not Joined Yet — Home Workouts &amp; Walking</option>
+              <option value="not_joined_home">Not Joined Yet — Home / Treadmill &amp; Walking</option>
               <option value="joining_soon">Joining Soon — Transitioning to Gym</option>
               <option value="active_gym">Active Gym Member — Strength &amp; 10k Steps</option>
             </select>
@@ -688,9 +824,25 @@
           </div>
 
           <button type="submit" class="w-full py-3 rounded-full bg-accent text-[#F5EFE6] text-xs font-extrabold active:scale-[0.99]">
-            Save &amp; Confirm Challenge Setup
+            Save &amp; Update Challenge Setup
           </button>
         </form>
+      </div>
+
+      <!-- Google Sheets Cloud Sync (Optional) -->
+      <div class="surface-card p-5 space-y-3">
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-accent">Cross-Device Backup</p>
+          <h3 class="text-sm font-extrabold text-card">Google Sheets Cloud Sync (Optional)</h3>
+          <p class="text-[11px] text-card-muted mt-0.5 leading-relaxed">
+            Paste your private Google Apps Script Web App URL (<code class="text-[10px]">/exec</code>). Stored only on this device.
+          </p>
+        </div>
+        <input id="sheets-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full app-input px-3 py-2 text-xs" />
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="syncUpToSheets()" class="py-2.5 rounded-full bg-accent text-[#F5EFE6] text-xs font-extrabold active:scale-95">☁️ Sync Up (Save)</button>
+          <button onclick="syncDownFromSheets()" class="py-2.5 rounded-full surface-card-sub text-xs font-extrabold text-card active:scale-95">⬇️ Sync Down (Load)</button>
+        </div>
       </div>
 
       <!-- Data Backup & PWA Install Tip -->
@@ -703,7 +855,7 @@
           </label>
         </div>
         <p class="text-[11px] text-card-muted leading-relaxed">
-          <strong class="text-card">📱 Install on Phone:</strong> Open your browser menu (⋮ on Android Chrome or Share on iOS Safari) and tap <strong>"Add to Home Screen"</strong> to launch this tracker like a native app.
+          <strong class="text-card">📱 Local Persistence Active:</strong> All your logs are saved synchronously in your browser's local storage under key <code class="text-[10px]">tracker75_state_v3</code>.
         </p>
       </div>
     </section>
@@ -715,7 +867,7 @@
       <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-item active flex-1 flex flex-col items-center py-1" aria-label="Dashboard">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
       </button>
-      <button onclick="switchTab('steps')" data-tab="steps" class="nav-item flex-1 flex flex-col items-center py-1" aria-label="Steps and Consistency">
+      <button onclick="switchTab('steps')" data-tab="steps" class="nav-item flex-1 flex flex-col items-center py-1" aria-label="Steps and Treadmill">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
       </button>
 
@@ -749,6 +901,10 @@
           <p class="text-xs font-extrabold text-card">👟 +1,000 Steps</p>
           <p class="text-[10px] text-card-muted mt-0.5">Boost daily count</p>
         </button>
+        <button onclick="closeQuickLog(); switchTab('steps');" class="surface-card-sub p-3.5 text-left active:scale-95 transition">
+          <p class="text-xs font-extrabold text-card">🏃‍♂️ Log Treadmill</p>
+          <p class="text-[10px] text-card-muted mt-0.5">Incline &amp; ACSM burn</p>
+        </button>
         <button onclick="addWater(500); closeQuickLog(); showToast('+500ml Water Logged!', '💧');" class="surface-card-sub p-3.5 text-left active:scale-95 transition">
           <p class="text-xs font-extrabold text-card">💧 +500ml Water</p>
           <p class="text-[10px] text-card-muted mt-0.5">Hydration check</p>
@@ -756,10 +912,6 @@
         <button onclick="closeQuickLog(); switchTab('nutrition');" class="surface-card-sub p-3.5 text-left active:scale-95 transition">
           <p class="text-xs font-extrabold text-card">🍛 Log Indian Meal</p>
           <p class="text-[10px] text-card-muted mt-0.5">Presets &amp; macros</p>
-        </button>
-        <button onclick="closeQuickLog(); switchTab('nutrition');" class="surface-card-sub p-3.5 text-left active:scale-95 transition">
-          <p class="text-xs font-extrabold text-card">🏋️ Log Workout</p>
-          <p class="text-[10px] text-card-muted mt-0.5">Sets, reps &amp; burn</p>
         </button>
         <button onclick="closeQuickLog(); switchTab('setup');" class="surface-card-sub p-3.5 text-left active:scale-95 transition">
           <p class="text-xs font-extrabold text-card">⚖️ Log Weight</p>
@@ -784,7 +936,7 @@
         <button onclick="closeFitModal()" class="w-8 h-8 rounded-full surface-card-sub text-card font-bold">✕</button>
       </div>
       <p class="text-xs text-card-muted leading-relaxed">
-        Web apps require a Google Cloud OAuth 2.0 Client ID for live Google Fit REST API sync (Android is migrating to Health Connect). Enter your steps below for instant 1-tap sync, or add a Client ID.
+        Enter your exact step count from Google Fit, Health Connect, or your smartwatch below to sync immediately, or use the Treadmill Logger for incline sessions.
       </p>
       <div class="flex gap-2">
         <input id="modal-steps-input" type="number" min="0" placeholder="Enter exact steps..." class="flex-1 app-input px-3 py-2 text-xs font-bold" />
@@ -793,12 +945,6 @@
       <button onclick="simulateFitPull()" class="w-full py-2.5 rounded-full surface-card-sub text-xs font-extrabold text-card active:scale-95">
         ⚡ Quick Pull (+2,500 Steps)
       </button>
-      <div class="pt-3 border-t space-y-2" style="border-color: var(--ring-track-card);">
-        <input id="fit-client-id" type="text" placeholder="Optional: Google OAuth Client ID" class="w-full app-input px-3 py-2 text-xs" />
-        <button onclick="showToast('OAuth requires an HTTPS domain whitelisted in Google Cloud.', '🔒')" class="w-full py-2 rounded-full surface-card-sub text-[11px] font-bold text-card-muted">
-          Connect Live Google Fit API
-        </button>
-      </div>
     </div>
   </div>
 
@@ -808,11 +954,9 @@
     <span id="toast-msg">Saved</span>
   </div>
 
-  <!-- ==================== APPLICATION LOGIC & FIREBASE ==================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <!-- ==================== SYNCHRONOUS LOCALSTORAGE APPLICATION LOGIC ==================== -->
+  <script>
+    const STORAGE_KEY = 'tracker75_state_v3';
 
     // ==================== INDIAN & NON-VEG PRESETS ====================
     const FOOD_PRESETS = [
@@ -860,40 +1004,149 @@
       return Math.round((new Date(y2, m2 - 1, d2) - new Date(y1, m1 - 1, d1)) / 86400000);
     }
 
-    // ==================== APP STATE ====================
+    // ==================== DEFAULT STATE & SYNCHRONOUS LOCALSTORAGE ====================
     const TODAY = toDateStr();
     let activeDate = TODAY;
     let currentTab = 'dashboard';
     let servingMultiplier = 1;
+    let selectedPaceType = 'Incline Walk';
     let weightChart = null;
 
-    let state = {
-      profile: {
-        theme: 'dark',
-        confirmed: false,
-        startWeight: 90.0,
-        startDate: TODAY,
-        heightCm: 172,
-        age: 25,
-        sex: 'male',
-        trainingStatus: 'not_joined_home',
-        waterTargetL: 3.5,
-        sleepTargetHrs: 7.5,
-        manualOverride: false,
-        calTarget: 1950,
-        proTarget: 140,
-        carbTarget: 185,
-        fatTarget: 62
-      },
-      weighIns: {},
-      days: {}
-    };
+    function getDefaultState() {
+      return {
+        profile: {
+          theme: 'dark',
+          setupCompleted: false,
+          startWeight: 90.0,
+          startDate: TODAY,
+          heightCm: 172,
+          age: 25,
+          sex: 'male',
+          trainingStatus: 'not_joined_home',
+          waterTargetL: 3.5,
+          sleepTargetHrs: 7.5,
+          manualOverride: false,
+          calTarget: 1950,
+          proTarget: 140,
+          carbTarget: 185,
+          fatTarget: 62,
+          sheetsSyncUrl: ''
+        },
+        weighIns: {},
+        days: {}
+      };
+    }
+
+    function loadStateSync() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const def = getDefaultState();
+          return {
+            profile: { ...def.profile, ...(parsed.profile || {}) },
+            weighIns: parsed.weighIns || {},
+            days: parsed.days || {}
+          };
+        }
+      } catch (e) {
+        console.error("Failed to read localStorage:", e);
+      }
+      return getDefaultState();
+    }
+
+    // Load synchronously BEFORE any UI renders
+    let state = loadStateSync();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error("Failed to save localStorage:", e);
+      }
+      renderAll();
+    }
 
     function getDayLog(dateStr) {
       if (!state.days[dateStr]) {
-        state.days[dateStr] = { steps: 0, waterMl: 0, sleepHrs: 0, restDay: false, meals: [], workouts: [] };
+        state.days[dateStr] = {
+          steps: 0,
+          waterMl: 0,
+          sleepHrs: 0,
+          restDay: false,
+          meals: [],
+          workouts: [],
+          treadmillSessions: []
+        };
+      }
+      if (!Array.isArray(state.days[dateStr].treadmillSessions)) {
+        state.days[dateStr].treadmillSessions = [];
       }
       return state.days[dateStr];
+    }
+
+    // ==================== ACSM TREADMILL CALORIE BURN CALCULATOR ====================
+    function calcTreadmillMetrics(durationMin, speedKmh, inclinePct, weightKg) {
+      const dur = Math.max(0, Number(durationMin) || 0);
+      const spd = Math.max(0.1, Number(speedKmh) || 0.1);
+      const inc = Math.max(0, Number(inclinePct) || 0);
+      const wt = Math.max(30, Number(weightKg) || 90);
+
+      const speedMMin = (spd * 1000) / 60;
+      const grade = inc / 100;
+
+      // ACSM Walking vs Running Metabolic Equations
+      const vo2 = spd < 6.4
+        ? 3.5 + (0.1 * speedMMin) + (1.8 * speedMMin * grade)
+        : 3.5 + (0.2 * speedMMin) + (0.9 * speedMMin * grade);
+
+      const kcalPerMin = (vo2 * wt) / 200;
+      const totalKcal = Math.round(kcalPerMin * dur);
+
+      // Pace in min/km
+      const paceDecimal = 60 / spd;
+      const paceMin = Math.floor(paceDecimal);
+      const paceSec = Math.round((paceDecimal - paceMin) * 60);
+      const paceStr = `${paceMin}:${String(paceSec === 60 ? 0 : paceSec).padStart(2, '0')}/km`;
+
+      return {
+        kcalPerMin: +kcalPerMin.toFixed(1),
+        totalKcal,
+        paceStr
+      };
+    }
+
+    function estimateTreadmillSteps(distanceKm, speedKmh) {
+      const stepsPerKm = speedKmh < 6.4 ? 1315 : 1150;
+      return Math.round(Math.max(0, Number(distanceKm) || 0) * stepsPerKm);
+    }
+
+    function updateTreadmillPreview(autoUpdateSteps = false) {
+      const durEl = document.getElementById('tm-dur');
+      const distEl = document.getElementById('tm-dist');
+      const speedEl = document.getElementById('tm-speed');
+      const incEl = document.getElementById('tm-incline');
+      const stepsEl = document.getElementById('tm-steps');
+      if (!durEl) return;
+
+      const dur = parseFloat(durEl.value) || 0;
+      const dist = parseFloat(distEl.value) || 0;
+      const spd = parseFloat(speedEl.value) || 0.1;
+      const inc = parseFloat(incEl.value) || 0;
+
+      document.getElementById('tm-incline-val').textContent = `${inc.toFixed(1)}%`;
+
+      if (autoUpdateSteps) {
+        stepsEl.value = estimateTreadmillSteps(dist, spd);
+      }
+
+      const steps = parseInt(stepsEl.value, 10) || 0;
+      const res = calcTreadmillMetrics(dur, spd, inc, getLatestWeight());
+
+      document.getElementById('tm-prev-kcal').textContent = `${res.totalKcal} kcal`;
+      document.getElementById('tm-prev-rate').textContent = `${res.kcalPerMin}/m`;
+      document.getElementById('tm-prev-pace').textContent = res.paceStr;
+      document.getElementById('tm-prev-steps').textContent = steps.toLocaleString();
     }
 
     // ==================== BANKME-INSPIRED CIRCULAR SVG GAUGE ====================
@@ -906,7 +1159,6 @@
       const circ = 2 * Math.PI * r;
       const offset = circ - (clamped / 100) * circ;
 
-      // Tip coordinates for indicator knob
       const angleRad = ((-90 + (clamped / 100) * 360) * Math.PI) / 180;
       const kx = cx + r * Math.cos(angleRad);
       const ky = cy + r * Math.sin(angleRad);
@@ -951,65 +1203,6 @@
       saveState();
     };
 
-    // ==================== FIREBASE PERSISTENCE ====================
-    let db = null, auth = null, currentUser = null;
-    const appId = typeof __app_id !== 'undefined' ? __app_id : '75-day-consistency-tracker';
-
-    async function initStorage() {
-      const statusEl = document.getElementById('sync-status');
-      try {
-        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-          const app = initializeApp(JSON.parse(__firebase_config));
-          db = getFirestore(app);
-          auth = getAuth(app);
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(auth, __initial_auth_token);
-          } else {
-            await signInAnonymously(auth);
-          }
-          currentUser = auth.currentUser;
-          if (currentUser) {
-            const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'tracker', 'main');
-            onSnapshot(docRef, (snap) => {
-              if (snap.exists()) {
-                const data = snap.data();
-                if (data.profile) state.profile = { ...state.profile, ...data.profile };
-                if (data.weighIns) state.weighIns = data.weighIns;
-                if (data.days) state.days = data.days;
-                applyTheme();
-                renderAll();
-              }
-              statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-accent"></span><span>Synced</span>`;
-            }, (err) => {
-              console.error("Firestore error:", err);
-              statusEl.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:var(--teal);"></span><span>Session</span>`;
-            });
-            return;
-          }
-        }
-      } catch (e) {
-        console.warn("Session mode:", e);
-      }
-      statusEl.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:var(--teal);"></span><span>Session</span>`;
-    }
-
-    async function saveState() {
-      renderAll();
-      if (db && currentUser) {
-        try {
-          const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'tracker', 'main');
-          await setDoc(docRef, {
-            profile: state.profile,
-            weighIns: state.weighIns,
-            days: state.days,
-            updatedAt: new Date().toISOString()
-          });
-        } catch (err) {
-          console.error("Cloud save error:", err);
-        }
-      }
-    }
-
     // ==================== METRICS & CALCULATORS ====================
     function getLatestWeight() {
       const dates = Object.keys(state.weighIns).sort();
@@ -1030,13 +1223,24 @@
       return { bmr: Math.round(bmr), tdee, cal, pro, carb, fat, safeFloor };
     }
 
+    function getDayCalorieBurn(dateStr) {
+      const d = getDayLog(dateStr);
+      const dyn = computeDynamicTargets(state.profile);
+      const tmSteps = d.treadmillSessions.reduce((s, t) => s + Number(t.steps || 0), 0);
+      const tmBurn = d.treadmillSessions.reduce((s, t) => s + Number(t.kcal || 0), 0);
+      const nonTmSteps = Math.max(0, d.steps - tmSteps);
+      const woBurn = d.workouts.reduce((s, w) => s + Number(w.cal || 0), 0);
+      // Avoid double-counting treadmill steps as generic walking burn
+      return Math.round(dyn.bmr * 1.15) + Math.round(nonTmSteps * 0.042) + tmBurn + woBurn;
+    }
+
     function computeDayScore(dateStr) {
       const d = getDayLog(dateStr);
       const p = state.profile;
       const totalCal = d.meals.reduce((s, m) => s + Number(m.cal || 0), 0);
       const totalPro = d.meals.reduce((s, m) => s + Number(m.pro || 0), 0);
       const p1 = d.steps >= 10000;
-      const p2 = d.restDay || d.workouts.length > 0;
+      const p2 = d.restDay || d.workouts.length > 0 || d.treadmillSessions.length > 0;
       const p3 = totalCal > 0 && totalCal <= (p.calTarget + 100);
       const p4 = totalPro >= (p.proTarget * 0.9);
       const p5 = (d.waterMl / 1000) >= p.waterTargetL;
@@ -1071,7 +1275,7 @@
     function getGymLabel(status) {
       if (status === 'active_gym') return 'Active Gym Member';
       if (status === 'joining_soon') return 'Joining Gym Soon';
-      return 'Home Workouts';
+      return 'Home / Treadmill';
     }
 
     // ==================== RENDERERS ====================
@@ -1082,7 +1286,6 @@
       document.getElementById('hdr-days-left').textContent = `${left} Days Left`;
       document.getElementById('active-date-input').value = activeDate;
       document.getElementById('btn-jump-today').classList.toggle('hidden', activeDate === TODAY);
-      document.getElementById('onboarding-banner').classList.toggle('hidden', state.profile.confirmed);
     }
 
     function renderDashboard() {
@@ -1090,9 +1293,7 @@
       const d = getDayLog(activeDate);
       const sc = computeDayScore(activeDate);
       const st = getStepMetrics();
-      const dyn = computeDynamicTargets(p);
 
-      // Weight Mission Card
       const currW = getLatestWeight();
       const targetW = +(p.startWeight - 15).toFixed(1);
       const lost = Math.max(0, +(p.startWeight - currW).toFixed(1));
@@ -1109,7 +1310,6 @@
 
       document.getElementById('dash-overall-cons').textContent = `Overall: ${getOverallConsistency()}%`;
 
-      // 1. Steps Benchmark Ring
       const stepPct = Math.min(100, Math.round((d.steps / 10000) * 100));
       document.getElementById('gauge-dash-steps').innerHTML = renderCircularGauge({
         size: 92, strokeWidth: 7, pct: stepPct, color: stepPct >= 100 ? 'var(--accent)' : 'var(--ring-alt)',
@@ -1118,9 +1318,8 @@
       document.getElementById('dash-steps-status').textContent = d.steps >= 10000 ? '10k Target Met ✓' : `${(10000 - d.steps).toLocaleString()} left`;
       document.getElementById('dash-steps-streak').textContent = `${st.streak}-Day Streak 🔥`;
 
-      // 2. Nutrition Benchmark Ring
       const calPct = Math.min(100, Math.round((sc.totalCal / p.calTarget) * 100));
-      const totalBurn = Math.round(dyn.bmr * 1.15) + Math.round(d.steps * 0.042) + d.workouts.reduce((s, w) => s + Number(w.cal || 0), 0);
+      const totalBurn = getDayCalorieBurn(activeDate);
       const net = sc.totalCal - totalBurn;
       document.getElementById('gauge-dash-cal').innerHTML = renderCircularGauge({
         size: 92, strokeWidth: 7, pct: calPct, color: 'var(--accent)',
@@ -1129,18 +1328,20 @@
       document.getElementById('dash-cal-target-lbl').textContent = `Target: ${p.calTarget} kcal`;
       document.getElementById('dash-cal-deficit').textContent = net <= 0 ? `Deficit: ${net} kcal` : `Surplus: +${net} kcal`;
 
-      // 3. Consistency Benchmark Ring
       document.getElementById('gauge-dash-cons').innerHTML = renderCircularGauge({
         size: 92, strokeWidth: 7, pct: sc.pct, color: 'var(--ring-alt)',
         centerHtml: `<span class="text-base font-extrabold text-card tabular leading-none">${sc.pct}%</span><span class="text-[9px] text-card-muted mt-0.5">Score</span>`
       });
       document.getElementById('dash-cons-pillars').textContent = `${sc.count}/6 Pillars Completed`;
 
-      // 4. Training Card
       document.getElementById('dash-gym-badge').textContent = getGymLabel(p.trainingStatus);
       if (d.workouts.length > 0) {
         document.getElementById('dash-wo-status').textContent = d.workouts[0].name;
         document.getElementById('dash-wo-sub').textContent = `${d.workouts[0].dur}m • Completed ✓`;
+      } else if (d.treadmillSessions.length > 0) {
+        const tm = d.treadmillSessions[0];
+        document.getElementById('dash-wo-status').textContent = `Treadmill (${tm.paceType})`;
+        document.getElementById('dash-wo-sub').textContent = `${tm.dur}m • ${tm.kcal} kcal ✓`;
       } else if (d.restDay) {
         document.getElementById('dash-wo-status').textContent = 'Rest Day';
         document.getElementById('dash-wo-sub').textContent = 'Recovery counts ✓';
@@ -1171,7 +1372,6 @@
         grid.appendChild(btn);
       }
 
-      // Milestones Strip
       const dayNum = diffDays(p.startDate, TODAY) + 1;
       const unlocked = {
         d7: st.streak >= 7 || dayNum >= 7, d15: dayNum >= 15, d30: dayNum >= 30, d50: dayNum >= 50, d75: dayNum >= 75,
@@ -1192,7 +1392,6 @@
       const st = getStepMetrics();
       const stepPct = Math.min(100, Math.round((d.steps / 10000) * 100));
 
-      // Hero Bankme Double-Arc Gauge with Indicator Knob
       document.getElementById('gauge-hero-steps').innerHTML = renderCircularGauge({
         size: 215, strokeWidth: 11, pct: stepPct, color: 'var(--accent)', outerArc: true, knob: true,
         centerHtml: `
@@ -1208,10 +1407,30 @@
       document.getElementById('stat-step-rate').textContent = `${st.rate}%`;
       document.getElementById('acc-score-badge').textContent = `${sc.count}/6 • ${sc.pct}%`;
 
+      // Render Today's Treadmill Sessions
+      document.getElementById('tm-count-lbl').textContent = `${d.treadmillSessions.length} sessions`;
+      document.getElementById('treadmill-sessions-list').innerHTML = d.treadmillSessions.length === 0
+        ? `<p class="text-xs text-card-muted text-center py-2">No treadmill sessions logged today.</p>`
+        : d.treadmillSessions.map((tm, idx) => `
+          <div class="surface-card-sub p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-extrabold uppercase text-accent">${tm.paceType}</span>
+                <span class="text-[10px] font-bold text-card-muted">• ${tm.incline}% Inc</span>
+              </div>
+              <p class="text-xs font-extrabold text-card tabular mt-0.5">${tm.dur}m • ${tm.dist} km @ ${tm.speed} km/h</p>
+              <p class="text-[10px] text-card-muted tabular">${tm.steps.toLocaleString()} steps • <strong class="text-accent">${tm.kcal} kcal burned</strong></p>
+            </div>
+            <button onclick="deleteTreadmillSession(${idx})" class="p-1.5 text-card-muted hover:text-accent text-xs font-bold" aria-label="Delete session">✕</button>
+          </div>
+        `).join('');
+
+      updateTreadmillPreview(false);
+
       // 6-Pillar Bento Grid
       const pillars = [
         { key: 'steps', icon: '👟', title: 'Steps', sub: `${d.steps.toLocaleString()} / 10,000`, done: sc.pillars.steps, action: "addSteps(1000)" },
-        { key: 'workout', icon: '🏋️', title: 'Workout', sub: d.restDay ? 'Rest Day (Active)' : (d.workouts.length ? `${d.workouts[0].dur}m Logged` : 'Tap for Rest Day'), done: sc.pillars.workout, action: "toggleRestDay()" },
+        { key: 'workout', icon: '🏋️', title: 'Workout', sub: d.restDay ? 'Rest Day (Active)' : (d.workouts.length || d.treadmillSessions.length ? 'Session Logged ✓' : 'Tap for Rest Day'), done: sc.pillars.workout, action: "toggleRestDay()" },
         { key: 'cal', icon: '🔥', title: 'Calories', sub: `${sc.totalCal} / ${p.calTarget} kcal`, done: sc.pillars.cal, action: "switchTab('nutrition')" },
         { key: 'pro', icon: '🥩', title: 'Protein', sub: `${Math.round(sc.totalPro)}g / ${p.proTarget}g`, done: sc.pillars.pro, action: "switchTab('nutrition')" },
         { key: 'water', icon: '💧', title: 'Water', sub: `${(d.waterMl/1000).toFixed(1)}L / ${p.waterTargetL}L`, done: sc.pillars.water, action: "addWater(250)" },
@@ -1297,22 +1516,19 @@
         carb: a.carb + Number(m.carb || 0), fat: a.fat + Number(m.fat || 0)
       }), { cal: 0, pro: 0, carb: 0, fat: 0 });
 
-      const woBurn = d.workouts.reduce((s, w) => s + Number(w.cal || 0), 0);
-      const totalBurn = Math.round(dyn.bmr * 1.15) + Math.round(d.steps * 0.042) + woBurn;
+      const totalBurn = getDayCalorieBurn(activeDate);
       const net = Math.round(tot.cal) - totalBurn;
 
-      // Dual Calorie Rings
       document.getElementById('gauge-cal-eaten').innerHTML = renderCircularGauge({
         size: 108, strokeWidth: 8, pct: Math.min(100, (tot.cal / p.calTarget) * 100), color: 'var(--accent)',
         centerHtml: `<span class="text-lg font-extrabold text-card tabular leading-none">${Math.round(tot.cal)}</span><span class="text-[9px] text-card-muted mt-0.5">kcal eaten</span>`
       });
       document.getElementById('gauge-cal-burned').innerHTML = renderCircularGauge({
-        size: 108, strokeWidth: 8, pct: Math.min(100, (totalBurn / (dyn.tdee + 400)) * 100), color: 'var(--ring-alt)',
+        size: 108, strokeWidth: 8, pct: Math.min(100, (totalBurn / (dyn.tdee + 500)) * 100), color: 'var(--ring-alt)',
         centerHtml: `<span class="text-lg font-extrabold text-card tabular leading-none">${totalBurn}</span><span class="text-[9px] text-card-muted mt-0.5">kcal burned</span>`
       });
       document.getElementById('nut-net-deficit').textContent = net <= 0 ? `Net Deficit: ${net} kcal` : `Net Surplus: +${net} kcal`;
 
-      // 3 Mini Macro Rings
       document.getElementById('gauge-macro-pro').innerHTML = renderCircularGauge({ size: 34, strokeWidth: 4, pct: Math.min(100, (tot.pro / p.proTarget) * 100), color: 'var(--accent)' });
       document.getElementById('gauge-macro-carb').innerHTML = renderCircularGauge({ size: 34, strokeWidth: 4, pct: Math.min(100, (tot.carb / p.carbTarget) * 100), color: 'var(--teal)' });
       document.getElementById('gauge-macro-fat').innerHTML = renderCircularGauge({ size: 34, strokeWidth: 4, pct: Math.min(100, (tot.fat / p.fatTarget) * 100), color: 'var(--text-card-muted)' });
@@ -1321,13 +1537,11 @@
       document.getElementById('nut-carb-txt').textContent = `${Math.round(tot.carb)}g`;
       document.getElementById('nut-fat-txt').textContent = `${Math.round(tot.fat)}g`;
 
-      // Water
       const wL = d.waterMl / 1000;
       document.getElementById('nut-water-val').textContent = wL.toFixed(2);
       document.getElementById('nut-water-tgt').textContent = p.waterTargetL;
       document.getElementById('nut-water-bar').style.width = `${Math.min(100, (wL / p.waterTargetL) * 100)}%`;
 
-      // Presets Grid
       const grid = document.getElementById('food-presets-grid');
       grid.innerHTML = '';
       FOOD_PRESETS.forEach(f => {
@@ -1350,7 +1564,6 @@
         grid.appendChild(btn);
       });
 
-      // Logged Meals
       document.getElementById('meal-count-lbl').textContent = `${d.meals.length} items`;
       document.getElementById('meals-list').innerHTML = d.meals.length === 0
         ? `<p class="text-xs text-card-muted text-center py-3">No meals logged yet.</p>`
@@ -1365,7 +1578,6 @@
           </div>
         `).join('');
 
-      // Workout Summary Tiles
       document.getElementById('wo-gym-pill').textContent = getGymLabel(p.trainingStatus);
       document.getElementById('wo-sum-strength').textContent = d.workouts.length ? `${d.workouts[0].name} (${d.workouts[0].dur}m)` : 'No session';
       document.getElementById('wo-sum-walk').textContent = `${d.steps.toLocaleString()} steps`;
@@ -1401,6 +1613,7 @@
       document.getElementById('set-water-target').value = p.waterTargetL;
       document.getElementById('set-sleep-target').value = p.sleepTargetHrs;
       document.getElementById('set-manual-override').checked = p.manualOverride;
+      document.getElementById('sheets-url-input').value = p.sheetsSyncUrl || '';
 
       document.getElementById('calc-tdee-info').textContent = `BMR: ${dyn.bmr} kcal • Daily TDEE: ~${dyn.tdee} kcal`;
       const calEl = document.getElementById('set-cal-target');
@@ -1441,7 +1654,7 @@
           labels: labels.map(d => d.slice(5)),
           datasets: [
             { label: 'Actual (kg)', data: actual, borderColor: '#C6601F', backgroundColor: 'rgba(198,96,31,0.18)', fill: true, tension: 0.3 },
-            { label: 'Target Path', data: ideal, borderColor: '#2E6F73', borderDash: [5, 5], pointRadius: 0 }
+            { label: 'Target Path', data: ideal, borderColor: '#1E4E52', borderDash: [5, 5], pointRadius: 0 }
           ]
         },
         options: {
@@ -1462,6 +1675,54 @@
       renderNutritionScreen();
       renderSetupScreen();
     }
+
+    // ==================== GOOGLE SHEETS CLOUD SYNC (OPTIONAL) ====================
+    window.syncUpToSheets = async () => {
+      const url = document.getElementById('sheets-url-input').value.trim();
+      if (!url) return showToast('Paste your Apps Script /exec URL first', '⚠️');
+      state.profile.sheetsSyncUrl = url;
+      saveState();
+      showToast('Syncing up to Google Sheets...', '☁️');
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify(state)
+        });
+        showToast('Data pushed to Google Sheets!', '✅');
+      } catch (err) {
+        console.error(err);
+        showToast('Sync Up failed. Check URL.', '❌');
+      }
+    };
+
+    window.syncDownFromSheets = async () => {
+      const url = document.getElementById('sheets-url-input').value.trim();
+      if (!url) return showToast('Paste your Apps Script /exec URL first', '⚠️');
+      state.profile.sheetsSyncUrl = url;
+      saveState();
+      showToast('Loading from Google Sheets...', '⬇️');
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.profile) {
+          state = {
+            profile: { ...getDefaultState().profile, ...data.profile, sheetsSyncUrl: url },
+            weighIns: data.weighIns || {},
+            days: data.days || {}
+          };
+          applyTheme();
+          saveState();
+          showToast('Cloud data loaded!', '✅');
+        } else {
+          showToast('Sheet is empty. Sync Up first.', 'ℹ️');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Sync Down failed. Check deployment.', '❌');
+      }
+    };
 
     // ==================== ACTIONS & EVENTS ====================
     let toastTimer = null;
@@ -1532,6 +1793,15 @@
     };
     window.deleteMeal = (idx) => { getDayLog(activeDate).meals.splice(idx, 1); saveState(); };
     window.deleteWorkout = (idx) => { getDayLog(activeDate).workouts.splice(idx, 1); saveState(); };
+    window.deleteTreadmillSession = (idx) => {
+      const d = getDayLog(activeDate);
+      const removed = d.treadmillSessions.splice(idx, 1)[0];
+      if (removed) {
+        d.steps = Math.max(0, d.steps - Number(removed.steps || 0));
+        showToast(`Removed session (-${removed.steps} steps, -${removed.kcal} kcal)`, '🗑️');
+        saveState();
+      }
+    };
 
     window.exportDataJSON = () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -1549,17 +1819,117 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (parsed.profile) state = parsed;
-          applyTheme(); saveState(); showToast('Backup imported!', '✅');
+          if (parsed.profile) {
+            state = {
+              profile: { ...getDefaultState().profile, ...parsed.profile },
+              weighIns: parsed.weighIns || {},
+              days: parsed.days || {}
+            };
+            applyTheme();
+            saveState();
+            showToast('Backup imported!', '✅');
+          }
         } catch { showToast('Invalid JSON file', '⚠️'); }
       };
       reader.readAsText(file);
     };
 
+    // ==================== EVENT LISTENERS ====================
     document.getElementById('btn-prev-day').onclick = () => { activeDate = addDays(activeDate, -1); renderAll(); };
     document.getElementById('btn-next-day').onclick = () => { activeDate = addDays(activeDate, 1); renderAll(); };
     document.getElementById('btn-jump-today').onclick = () => { activeDate = TODAY; renderAll(); };
     document.getElementById('active-date-input').onchange = (e) => { if (e.target.value) { activeDate = e.target.value; renderAll(); } };
+
+    // Initial Setup Popup Submit
+    document.getElementById('initial-setup-form').onsubmit = (e) => {
+      e.preventDefault();
+      const w = parseFloat(document.getElementById('init-weight').value);
+      const dt = document.getElementById('init-date').value;
+      const tr = document.getElementById('init-training').value;
+
+      state.profile.startWeight = isNaN(w) ? 90.0 : w;
+      state.profile.startDate = dt || TODAY;
+      state.profile.trainingStatus = tr;
+      state.profile.setupCompleted = true;
+
+      const dyn = computeDynamicTargets(state.profile);
+      state.profile.calTarget = dyn.cal;
+      state.profile.proTarget = dyn.pro;
+      state.profile.carbTarget = dyn.carb;
+      state.profile.fatTarget = dyn.fat;
+
+      if (!state.weighIns[state.profile.startDate]) {
+        state.weighIns[state.profile.startDate] = state.profile.startWeight;
+      }
+
+      document.getElementById('initial-setup-modal').classList.add('hidden');
+      saveState();
+      showToast('Day 1 Locked In! Let\'s go!', '🚀');
+    };
+
+    // Treadmill Live Input Listeners
+    const tmDurEl = document.getElementById('tm-dur');
+    const tmDistEl = document.getElementById('tm-dist');
+    const tmSpeedEl = document.getElementById('tm-speed');
+    const tmIncEl = document.getElementById('tm-incline');
+    const tmStepsEl = document.getElementById('tm-steps');
+
+    function recalcSpeedFromDistDur() {
+      const dur = parseFloat(tmDurEl.value) || 0;
+      const dist = parseFloat(tmDistEl.value) || 0;
+      if (dur > 0 && dist > 0) {
+        tmSpeedEl.value = ((dist / dur) * 60).toFixed(1);
+      }
+      updateTreadmillPreview(true);
+    }
+
+    function recalcDistFromSpeedDur() {
+      const dur = parseFloat(tmDurEl.value) || 0;
+      const spd = parseFloat(tmSpeedEl.value) || 0;
+      if (dur > 0 && spd > 0) {
+        tmDistEl.value = ((spd * dur) / 60).toFixed(2);
+      }
+      updateTreadmillPreview(true);
+    }
+
+    tmDurEl.addEventListener('input', recalcSpeedFromDistDur);
+    tmDistEl.addEventListener('input', recalcSpeedFromDistDur);
+    tmSpeedEl.addEventListener('input', recalcDistFromSpeedDur);
+    tmIncEl.addEventListener('input', () => updateTreadmillPreview(false));
+    tmStepsEl.addEventListener('input', () => updateTreadmillPreview(false));
+
+    document.querySelectorAll('.tm-pace-btn').forEach(btn => {
+      btn.onclick = () => {
+        selectedPaceType = btn.dataset.pace;
+        document.querySelectorAll('.tm-pace-btn').forEach(b => {
+          const active = b === btn;
+          b.className = `tm-pace-btn px-2.5 py-1.5 rounded-full text-[10px] ${active ? 'font-extrabold bg-accent text-[#F5EFE6]' : 'font-bold surface-card-sub'}`;
+        });
+      };
+    });
+
+    document.getElementById('treadmill-form').onsubmit = (e) => {
+      e.preventDefault();
+      const dur = parseFloat(tmDurEl.value) || 0;
+      const dist = parseFloat(tmDistEl.value) || 0;
+      const spd = parseFloat(tmSpeedEl.value) || 0;
+      const inc = parseFloat(tmIncEl.value) || 0;
+      const steps = parseInt(tmStepsEl.value, 10) || 0;
+      const calc = calcTreadmillMetrics(dur, spd, inc, getLatestWeight());
+
+      const d = getDayLog(activeDate);
+      d.treadmillSessions.push({
+        id: Date.now(),
+        dur, dist, speed: spd, incline: inc,
+        paceType: selectedPaceType,
+        steps,
+        kcal: calc.totalKcal
+      });
+      d.steps += steps;
+
+      showToast(`Logged +${steps.toLocaleString()} steps & ${calc.totalKcal} kcal!`, '🏃‍♂️');
+      saveState();
+    };
 
     document.querySelectorAll('.serving-btn').forEach(btn => {
       btn.onclick = () => {
@@ -1615,7 +1985,7 @@
     document.getElementById('setup-form').onsubmit = (e) => {
       e.preventDefault();
       const p = state.profile;
-      p.confirmed = true;
+      p.setupCompleted = true;
       p.startWeight = parseFloat(document.getElementById('set-start-weight').value);
       p.startDate = document.getElementById('set-start-date').value;
       p.heightCm = parseFloat(document.getElementById('set-height').value);
@@ -1636,16 +2006,25 @@
         p.calTarget = dyn.cal; p.proTarget = dyn.pro; p.carbTarget = dyn.carb; p.fatTarget = dyn.fat;
       }
       if (!state.weighIns[p.startDate]) state.weighIns[p.startDate] = p.startWeight;
-      showToast('75-Day Challenge Confirmed!', '🚀');
+      showToast('75-Day Challenge Saved!', '🚀');
       saveState();
     };
 
-    // Boot
+    // ==================== BOOT ====================
     window.addEventListener('DOMContentLoaded', () => {
       applyTheme();
       renderAll();
-      initStorage();
+      updateTreadmillPreview(true);
+
+      // Show initial setup popup ONLY if never completed
+      if (!state.profile.setupCompleted) {
+        document.getElementById('init-weight').value = state.profile.startWeight;
+        document.getElementById('init-date').value = state.profile.startDate || TODAY;
+        document.getElementById('init-training').value = state.profile.trainingStatus;
+        document.getElementById('initial-setup-modal').classList.remove('hidden');
+      }
     });
   </script>
 </body>
 </html>
+```
